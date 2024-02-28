@@ -40,7 +40,7 @@ namespace PetsProject.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "User",
+                name: "Users",
                 columns: table => new
                 {
                     UserId = table.Column<int>(type: "int", nullable: false)
@@ -141,7 +141,7 @@ namespace PetsProject.Server.Migrations
                     table.ForeignKey(
                         name: "FK_UserUserRole_User_UsersUserId",
                         column: x => x.UsersUserId,
-                        principalTable: "User",
+                        principalTable: "Users",
                         principalColumn: "UserId",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -200,7 +200,7 @@ namespace PetsProject.Server.Migrations
                 name: "UserRole");
 
             migrationBuilder.DropTable(
-                name: "User");
+                name: "Users");
         }
     }
 }
