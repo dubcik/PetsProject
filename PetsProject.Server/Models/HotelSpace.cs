@@ -1,0 +1,26 @@
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+public class HotelSpace
+{
+    [Key]
+    public int HotelSpaceId { get; set; }
+
+    [Required]
+    [Column(TypeName = "nvarchar(100)")]
+    public string SpaceName { get; set; }
+
+    [Required]
+    public int TotalCapacity { get; set; }
+
+    public int OccupiedSpaces { get; set; }
+
+    [NotMapped] // This attribute prevents EF from trying to map this property to the database
+    public int FreeSpaces => TotalCapacity - OccupiedSpaces;
+
+    // Optionally, if there are different types of spaces
+    public int AnimalTypeId { get; set; }
+    [ForeignKey("AnimalTypeId")]
+    public AnimalType AnimalType { get; set; }
+
+}
