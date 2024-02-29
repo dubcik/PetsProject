@@ -135,7 +135,7 @@ namespace PetsProject.Server.Migrations
                     b.ToTable("HotelSpaces");
                 });
 
-            modelBuilder.Entity("PetsProject.Server.Models.Users", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.User", b =>
                 {
                     b.Property<int>("UserId")
                         .ValueGeneratedOnAdd()
@@ -175,7 +175,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasKey("UserId");
 
-                    b.ToTable("Users");
+                    b.ToTable("User");
                 });
 
             modelBuilder.Entity("UserRole", b =>
@@ -252,7 +252,7 @@ namespace PetsProject.Server.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("PetsProject.Server.Models.Users", null)
+                    b.HasOne("PetsProject.Server.Models.User", null)
                         .WithMany()
                         .HasForeignKey("UsersUserId")
                         .OnDelete(DeleteBehavior.Cascade)

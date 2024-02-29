@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using PetsProject.Server.Models;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 public class HotelSpace
@@ -22,5 +23,19 @@ public class HotelSpace
     public int AnimalTypeId { get; set; }
     [ForeignKey("AnimalTypeId")]
     public AnimalType AnimalType { get; set; }
+
+    public int CreatedById { get; set; }
+
+    [ForeignKey("CreatedById")]
+    public User CreatedBy { get; set; }
+
+    public DateTime CreatedDate { get; set; }
+
+    public int LastModifiedById { get; set; }
+
+    [ForeignKey("LastModifiedById")]
+    public User LastModifiedBy { get; set; }
+
+    public DateTime? LastModifiedDate { get; set; }
 
 }

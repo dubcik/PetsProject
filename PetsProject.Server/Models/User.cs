@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Data;
 
 namespace PetsProject.Server.Models
 {
@@ -38,8 +39,10 @@ namespace PetsProject.Server.Models
         [Column(TypeName = "nvarchar(50)")]
         public string PhoneNumber { get; set; }
 
-        // Navigation property for UserRole
-        public ICollection<UserRole> Roles { get; set; }
+        [Required]
+        public int RoleId { get; set; }
+
+        public UserRole Role { get; set; }
 
         public void HashPassword(string password)
         {

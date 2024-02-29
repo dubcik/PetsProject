@@ -16,7 +16,7 @@ namespace PetsProject.Server.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.2")
+                .HasAnnotation("ProductVersion", "7.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -87,6 +87,37 @@ namespace PetsProject.Server.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Booking", b =>
+                {
+                    b.Property<int>("BookingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BookingId"));
+
+                    b.Property<int>("AnimalId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("BookingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("HotelSpaceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("BookingId");
+
+                    b.HasIndex("AnimalId");
+
+                    b.HasIndex("HotelSpaceId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Booking");
+                });
+
             modelBuilder.Entity("Client", b =>
                 {
                     b.Property<int>("ClientId")
@@ -115,6 +146,18 @@ namespace PetsProject.Server.Migrations
                     b.Property<int>("AnimalTypeId")
                         .HasColumnType("int");
 
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LastModifiedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("OccupiedSpaces")
                         .HasColumnType("int");
 
@@ -129,10 +172,14 @@ namespace PetsProject.Server.Migrations
 
                     b.HasIndex("AnimalTypeId");
 
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("LastModifiedById");
+
                     b.ToTable("HotelSpaces");
                 });
 
-            modelBuilder.Entity("PetsProject.Server.Models.Users", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.User", b =>
                 {
                     b.Property<int>("UserId")
                         .ValueGeneratedOnAdd()
@@ -170,9 +217,14 @@ namespace PetsProject.Server.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
                     b.HasKey("UserId");
 
-                    b.ToTable("Users");
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("User");
                 });
 
             modelBuilder.Entity("UserRole", b =>
@@ -196,21 +248,6 @@ namespace PetsProject.Server.Migrations
                     b.ToTable("UserRole");
                 });
 
-            modelBuilder.Entity("UserUserRole", b =>
-                {
-                    b.Property<int>("RolesRoleId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UsersUserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("RolesRoleId", "UsersUserId");
-
-                    b.HasIndex("UsersUserId");
-
-                    b.ToTable("UserUserRole");
-                });
-
             modelBuilder.Entity("Animal", b =>
                 {
                     b.HasOne("AnimalType", "AnimalType")
@@ -230,6 +267,33 @@ namespace PetsProject.Server.Migrations
                     b.Navigation("Client");
                 });
 
+            modelBuilder.Entity("Booking", b =>
+                {
+                    b.HasOne("Animal", "Animal")
+                        .WithMany()
+                        .HasForeignKey("AnimalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("HotelSpace", "HotelSpace")
+                        .WithMany()
+                        .HasForeignKey("HotelSpaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PetsProject.Server.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Animal");
+
+                    b.Navigation("HotelSpace");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("HotelSpace", b =>
                 {
                     b.HasOne("AnimalType", "AnimalType")
@@ -238,22 +302,34 @@ namespace PetsProject.Server.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("PetsProject.Server.Models.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PetsProject.Server.Models.User", "LastModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("LastModifiedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("AnimalType");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("LastModifiedBy");
                 });
 
-            modelBuilder.Entity("UserUserRole", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.User", b =>
                 {
-                    b.HasOne("UserRole", null)
-                        .WithMany()
-                        .HasForeignKey("RolesRoleId")
+                    b.HasOne("UserRole", "Role")
+                        .WithMany("Users")
+                        .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("PetsProject.Server.Models.Users", null)
-                        .WithMany()
-                        .HasForeignKey("UsersUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("AnimalType", b =>
@@ -264,6 +340,11 @@ namespace PetsProject.Server.Migrations
             modelBuilder.Entity("Client", b =>
                 {
                     b.Navigation("Animals");
+                });
+
+            modelBuilder.Entity("UserRole", b =>
+                {
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

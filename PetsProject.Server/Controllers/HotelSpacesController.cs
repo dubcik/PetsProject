@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-[Route("api/[controller]")]
+[Route("api/hotelspaces")]
 [ApiController]
 public class HotelSpacesController : ControllerBase
 {
@@ -36,6 +36,15 @@ public class HotelSpacesController : ControllerBase
     [Authorize(Roles = "Manager")]
     public async Task<ActionResult<HotelSpace>> PostHotelSpace(HotelSpace hotelSpace)
     {
+        var userId = await GetCurrentUserId();
+        if (!userId.HasValue) 
+        {
+            return NotFound("User not found.");
+        }
+
+        hotelSpace.CreatedById = userId.Value;
+        hotelSpace.CreatedDate = DateTime.UtcNow;
+
         _context.HotelSpaces.Add(hotelSpace);
         await _context.SaveChangesAsync();
 
@@ -50,6 +59,24 @@ public class HotelSpacesController : ControllerBase
         {
             return BadRequest();
         }
+
+        var existingHotelSpace = await _context.HotelSpaces.AsNoTracking().FirstOrDefaultAsync(h => h.HotelSpaceId == id);
+        if (existingHotelSpace == null)
+        {
+            return NotFound();
+        }
+
+        hotelSpace.CreatedBy = existingHotelSpace.CreatedBy;
+        hotelSpace.CreatedDate = existingHotelSpace.CreatedDate;
+
+        var userId = await GetCurrentUserId();
+        if (!userId.HasValue)
+        {
+            return NotFound("User not found.");
+        }
+
+        hotelSpace.LastModifiedById = userId.Value;
+        hotelSpace.LastModifiedDate = DateTime.UtcNow;
 
         _context.Entry(hotelSpace).State = EntityState.Modified;
 
@@ -87,4 +114,22 @@ public class HotelSpacesController : ControllerBase
 
         return NoContent();
     }
+
+    public async Task<int?> GetCurrentUserId()
+    {
+        var loginName = User.Identity.Name;
+
+        var user = await _context.User
+                                 .Where(u => u.Login == loginName && u.IsActive)
+                                 .Select(u => u.UserId)
+                                 .FirstOrDefaultAsync();
+
+        if (user == 0)
+        {
+            return null;
+        }
+
+        return user;
+    }
+
 }

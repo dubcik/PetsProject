@@ -6,7 +6,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
-[Route("api/[controller]")]
+[Route("api/auth")]
 [ApiController]
 public class AuthController : ControllerBase
 {
@@ -22,7 +22,7 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<User>> Login([FromBody] LoginModel login)
     {
-        var user = await _context.Users
+        var user = await _context.User
             .Where(u => u.Login == login.Username)
             .FirstOrDefaultAsync();
 
