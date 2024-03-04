@@ -126,7 +126,37 @@ namespace PetsProject.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ClientId"));
 
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("IDNP")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("LastModifiedDate")
+                        .HasColumnType("datetime");
+
                     b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Surname")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("VeterinarContact")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("VeterinarName")
                         .IsRequired()
                         .HasColumnType("nvarchar(100)");
 
@@ -152,6 +182,13 @@ namespace PetsProject.Server.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("HotelId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HotelName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<int>("LastModifiedById")
                         .HasColumnType("int");
 
@@ -174,9 +211,32 @@ namespace PetsProject.Server.Migrations
 
                     b.HasIndex("CreatedById");
 
+                    b.HasIndex("HotelId");
+
                     b.HasIndex("LastModifiedById");
 
                     b.ToTable("HotelSpaces");
+                });
+
+            modelBuilder.Entity("PetsProject.Server.Models.Hotel", b =>
+                {
+                    b.Property<int>("HotelId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HotelId"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("HotelName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("HotelId");
+
+                    b.ToTable("Hotel");
                 });
 
             modelBuilder.Entity("PetsProject.Server.Models.User", b =>
@@ -308,6 +368,12 @@ namespace PetsProject.Server.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("PetsProject.Server.Models.Hotel", "Hotel")
+                        .WithMany()
+                        .HasForeignKey("HotelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("PetsProject.Server.Models.User", "LastModifiedBy")
                         .WithMany()
                         .HasForeignKey("LastModifiedById")
@@ -317,6 +383,8 @@ namespace PetsProject.Server.Migrations
                     b.Navigation("AnimalType");
 
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("Hotel");
 
                     b.Navigation("LastModifiedBy");
                 });

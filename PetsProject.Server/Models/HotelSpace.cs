@@ -7,6 +7,14 @@ public class HotelSpace
     [Key]
     public int HotelSpaceId { get; set; }
 
+
+    [ForeignKey("HotelId")]
+    public Hotel Hotel { get; set; }
+
+    [Required]
+    [Column(TypeName = "nvarchar(200)")]
+    public string HotelName { get; set; }
+
     [Required]
     [Column(TypeName = "nvarchar(100)")]
     public string SpaceName { get; set; }
