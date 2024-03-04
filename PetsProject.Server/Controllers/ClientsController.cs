@@ -14,7 +14,6 @@ public class ClientsController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Roles = "Manager")]
     public async Task<ActionResult<IEnumerable<Client>>> GetClients()
     {
         return await _context.Clients.ToListAsync();

@@ -14,6 +14,11 @@ public class UserRole
     [Column(TypeName = "nvarchar(255)")]
     public string Description { get; set; }
 
-    // Navigation properties
-    public ICollection<User> Users { get; set; } // Assuming one role can be assigned to many users
+    public ICollection<User> Users { get; set; }
+
+    public static List<UserRole> PredefinedRoles = new List<UserRole>
+    {
+        new UserRole { RoleId = 1, RoleName = "Admin", Description = "Admin" },
+        new UserRole { RoleId = 2, RoleName = "Manager", Description = "Manager" },
+    };
 }

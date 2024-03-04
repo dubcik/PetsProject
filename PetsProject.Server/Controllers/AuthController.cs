@@ -22,7 +22,7 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<User>> Login([FromBody] LoginModel login)
     {
-        var user = await _context.User
+        var user = await _context.Users
             .Where(u => u.Login == login.Username)
             .FirstOrDefaultAsync();
 
@@ -51,17 +51,6 @@ public class AuthController : ControllerBase
         var tokenString = tokenHandler.WriteToken(token);
 
         return Ok(new { Token = tokenString });
-        /* with no token
-        // Use VerifyPassword to check if the password is correct
-        if (!user.VerifyPassword(login.Password))
-        {
-            return Unauthorized("Invalid password.");
-        }
-
-        // Here you would generate a token or a similar authentication ticket
-        // For demonstration, we're just returning the user (without sensitive data like password)
-
-        return Ok(new { Message = "Login successful", User = user.Login });*/
     }
 }
 

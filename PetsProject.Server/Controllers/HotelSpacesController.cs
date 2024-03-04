@@ -34,15 +34,11 @@ public class HotelSpacesController : ControllerBase
 
     [HttpPost]
     [Authorize(Roles = "Manager")]
-    public async Task<ActionResult<HotelSpace>> PostHotelSpace(HotelSpace hotelSpace)
+    public async Task<ActionResult<HotelSpace>> PostHotelSpace(int UserId, HotelSpace hotelSpace)
     {
-        var userId = await GetCurrentUserId();
-        if (!userId.HasValue) 
-        {
-            return NotFound("User not found.");
-        }
+        var userId = await _context.Users.FindAsync(UserId);
 
-        hotelSpace.CreatedById = userId.Value;
+        hotelSpace.CreatedById = userId.UserId;
         hotelSpace.CreatedDate = DateTime.UtcNow;
 
         _context.HotelSpaces.Add(hotelSpace);
@@ -53,7 +49,7 @@ public class HotelSpacesController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager")]
-    public async Task<IActionResult> PutHotelSpace(int id, HotelSpace hotelSpace)
+    public async Task<IActionResult> PutHotelSpace(int id, int UserId, HotelSpace hotelSpace)
     {
         if (id != hotelSpace.HotelSpaceId)
         {
@@ -69,13 +65,9 @@ public class HotelSpacesController : ControllerBase
         hotelSpace.CreatedBy = existingHotelSpace.CreatedBy;
         hotelSpace.CreatedDate = existingHotelSpace.CreatedDate;
 
-        var userId = await GetCurrentUserId();
-        if (!userId.HasValue)
-        {
-            return NotFound("User not found.");
-        }
+        var userId = await _context.Users.FindAsync(UserId);
 
-        hotelSpace.LastModifiedById = userId.Value;
+        hotelSpace.LastModifiedById = userId.UserId;
         hotelSpace.LastModifiedDate = DateTime.UtcNow;
 
         _context.Entry(hotelSpace).State = EntityState.Modified;
@@ -114,22 +106,4 @@ public class HotelSpacesController : ControllerBase
 
         return NoContent();
     }
-
-    public async Task<int?> GetCurrentUserId()
-    {
-        var loginName = User.Identity.Name;
-
-        var user = await _context.User
-                                 .Where(u => u.Login == loginName && u.IsActive)
-                                 .Select(u => u.UserId)
-                                 .FirstOrDefaultAsync();
-
-        if (user == 0)
-        {
-            return null;
-        }
-
-        return user;
-    }
-
 }

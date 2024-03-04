@@ -17,13 +17,13 @@ public class UsersController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<User>>> GetUsers()
     {
-        return await _context.User.ToListAsync();
+        return await _context.Users.ToListAsync();
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<User>> GetUser(int id)
     {
-        var user = await _context.User.FindAsync(id);
+        var user = await _context.Users.FindAsync(id);
 
         if (user == null)
         {
@@ -36,7 +36,7 @@ public class UsersController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<User>> PostUser(User user)
     {
-        _context.User.Add(user);
+        _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
         return CreatedAtAction("GetUser", new { id = user.UserId }, user);
@@ -59,7 +59,7 @@ public class UsersController : ControllerBase
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!_context.User.Any(e => e.UserId == id))
+            if (!_context.Users.Any(e => e.UserId == id))
             {
                 return NotFound();
             }
@@ -76,13 +76,13 @@ public class UsersController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteUser(int id)
     {
-        var user = await _context.User.FindAsync(id);
+        var user = await _context.Users.FindAsync(id);
         if (user == null)
         {
             return NotFound();
         }
 
-        _context.User.Remove(user);
+        _context.Users.Remove(user);
         await _context.SaveChangesAsync();
 
         return NoContent();

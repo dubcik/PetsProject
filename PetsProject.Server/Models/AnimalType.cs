@@ -11,10 +11,8 @@ public class AnimalType
     [Column(TypeName = "nvarchar(200)")]
     public required string Description { get; set; }
 
-    // Navigation property for Animals
     public ICollection<Animal> Animals { get; set; }
 
-    // Seed predefined types
     public static List<AnimalType> PredefinedTypes =
     [
         new AnimalType { AnimalTypeId = 1, Description = "Cat" },

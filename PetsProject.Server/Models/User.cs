@@ -7,7 +7,7 @@ using System.Data;
 
 namespace PetsProject.Server.Models
 {
-    public class User 
+    public class User
     {
         [Key]
         public int UserId { get; set; }
@@ -44,23 +44,21 @@ namespace PetsProject.Server.Models
 
         public UserRole Role { get; set; }
 
+        [Required]
+        public byte[] Salt { get; set; }
+
         public void HashPassword(string password)
         {
-            // Generate a more secure salt using RandomNumberGenerator
-            byte[] salt = new byte[32]; // Increased salt size for additional security
-            using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
-            {
-                rng.GetBytes(salt);
-            }
+            this.Salt = GenerateSalt();
 
             // Using a higher iteration count and a larger hash size with SHA-256
-            using (var pbkdf2 = new Rfc2898DeriveBytes(password, salt, 10000, HashAlgorithmName.SHA256))
+            using (var pbkdf2 = new Rfc2898DeriveBytes(password, this.Salt, 10000, HashAlgorithmName.SHA256))
             {
                 byte[] hash = pbkdf2.GetBytes(32); // Using SHA-256 output size
                 byte[] hashBytes = new byte[64]; // 32 for salt + 32 for hash
 
                 // Combine salt and hash
-                Array.Copy(salt, 0, hashBytes, 0, 32);
+                Array.Copy(this.Salt, 0, hashBytes, 0, 32);
                 Array.Copy(hash, 0, hashBytes, 32, 32);
 
                 // Convert to Base64 for storing in the database
@@ -70,31 +68,37 @@ namespace PetsProject.Server.Models
 
         public bool VerifyPassword(string password)
         {
-            // Retrieve the salt and hash from the database
-            byte[] hashBytes = Convert.FromBase64String(this.Password);
-            byte[] salt = new byte[32]; // Adjusted to the new salt size
-            Array.Copy(hashBytes, 0, salt, 0, 32);
+            byte[] salt = this.Salt;
 
-            // Use the same hash algorithm, iteration count, and hash size during verification
             using (var pbkdf2 = new Rfc2898DeriveBytes(password, salt, 10000, HashAlgorithmName.SHA256))
             {
-                byte[] hashToVerify = pbkdf2.GetBytes(32); // Adjusted to the new hash size
+                byte[] hashToVerify = pbkdf2.GetBytes(32);
+                byte[] hashBytes = Convert.FromBase64String(this.Password);
 
-                // Ensure the comparison is done securely
-                return SecureCompare(hashBytes, hashToVerify, 32);
+                // Offset is not needed since we're not extracting salt from hashBytes
+                return SecureCompare(hashBytes, hashToVerify, 32 /* Salt size */);
             }
         }
 
-        private bool SecureCompare(byte[] hashBytes, byte[] hashToVerify, int offset)
+        private bool SecureCompare(byte[] hashBytes, byte[] hashToVerify, int saltSize)
         {
-            // Assumes the first 'offset' bytes of hashBytes are the salt
             bool result = true;
             for (int i = 0; i < hashToVerify.Length; i++)
             {
-                if (hashBytes[i + offset] != hashToVerify[i])
-                    result = false; // Don't return early to ensure constant time
+                if (hashBytes[i + saltSize] != hashToVerify[i])
+                    result = false;
             }
             return result;
+        }
+
+        public byte[] GenerateSalt()
+        {
+            byte[] salt = new byte[32];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(salt);
+            }
+            return salt;
         }
 
     }

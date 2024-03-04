@@ -280,11 +280,32 @@ namespace PetsProject.Server.Migrations
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("Salt")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)")
+                        .HasColumnName("Salt");
+
                     b.HasKey("UserId");
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("User");
+                    b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = 1,
+                            DateOfBirth = new DateTime(2002, 2, 15, 10, 30, 50, 0, DateTimeKind.Unspecified),
+                            Email = "marius.bunescu@amdaris.com",
+                            FirstName = "Marius",
+                            IsActive = true,
+                            LastName = "Bunescu",
+                            Login = "admin",
+                            Password = "zB1+G2W7ToDOPZz/oRvTdLZFFn5TexMZjDWNLqeKQVSN6qecxJ+HhKYsgQzZyec4gobGczO2pRADP6vHiE710g==",
+                            PhoneNumber = "+37300000000",
+                            RoleId = 1,
+                            Salt = new byte[] { 204, 29, 126, 27, 101, 187, 78, 128, 206, 61, 156, 255, 161, 27, 211, 116, 182, 69, 22, 126, 83, 123, 19, 25, 140, 53, 141, 46, 167, 138, 65, 84 }
+                        });
                 });
 
             modelBuilder.Entity("UserRole", b =>
@@ -305,7 +326,21 @@ namespace PetsProject.Server.Migrations
 
                     b.HasKey("RoleId");
 
-                    b.ToTable("UserRole");
+                    b.ToTable("UserRoles");
+
+                    b.HasData(
+                        new
+                        {
+                            RoleId = 1,
+                            Description = "Admin",
+                            RoleName = "Admin"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Description = "Manager",
+                            RoleName = "Manager"
+                        });
                 });
 
             modelBuilder.Entity("Animal", b =>
