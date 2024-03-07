@@ -2,6 +2,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PetsProject.Server.Models;
+using PetsProject.Server.Query.Users;
+using static PetsProject.Server.Query.Users.GetUserQuery;
+using static PetsProject.Server.Query.Users.PostUserQuery;
 
 [Route("api/users")]
 [ApiController]
@@ -15,16 +18,19 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<User>>> GetUsers()
+    public async Task<ActionResult<IEnumerable<UserDTO>>> GetUsers()
     {
-        return await _context.Users.ToListAsync();
+        var query = new GetUserQuery(_context);
+        var users = await query.GetAllUsersAsync(); 
+        return Ok(users);
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<User>> GetUser(int id)
+    public async Task<ActionResult<UserDTO>> GetUser(int id)
     {
-        var user = await _context.Users.FindAsync(id);
-
+        var query = new GetUserQuery(_context);
+        var user = await query.GetUsersByIdAsync(id);
+        
         if (user == null)
         {
             return NotFound();
@@ -34,39 +40,27 @@ public class UsersController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<User>> PostUser(User user)
+    public async Task<ActionResult<UserDTO>> PostUser(AddUserDTO user)
     {
-        _context.Users.Add(user);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction("GetUser", new { id = user.UserId }, user);
+        var response = await new PostUserQuery(_context).PostUsersAsync(user);
+        if (response == "failed: User exist")
+        {
+            return BadRequest(response);
+        }
+        var newUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == user.Email);
+        var newUserDTO = UserDTO.From(newUser);
+        return CreatedAtAction(nameof(GetUser), new { id = user.UserId }, newUserDTO);
     }
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager")]
-    public async Task<IActionResult> PutUser(int id, User user)
+    public async Task<IActionResult> PutUser(int id, AddUserDTO user)
     {
-        if (id != user.UserId)
-        {
-            return BadRequest();
-        }
+        var result = await new PutUserQuery(_context).PutUsersAsync(id, user);
 
-        _context.Entry(user).State = EntityState.Modified;
-
-        try
+        if (result == null)
         {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!_context.Users.Any(e => e.UserId == id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+            return NotFound();
         }
 
         return NoContent();
@@ -76,14 +70,12 @@ public class UsersController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteUser(int id)
     {
-        var user = await _context.Users.FindAsync(id);
-        if (user == null)
+        bool deleted = await new DeleteUserQuery(_context).DeleteUserAsync(id);
+
+        if (!deleted)
         {
             return NotFound();
         }
-
-        _context.Users.Remove(user);
-        await _context.SaveChangesAsync();
 
         return NoContent();
     }

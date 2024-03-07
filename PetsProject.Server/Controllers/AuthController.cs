@@ -33,17 +33,17 @@ public class AuthController : ControllerBase
         // Token creation logic
         var tokenHandler = new JwtSecurityTokenHandler();
         var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"]);
+        var role = user.RoleId == 1 ? "Admin" : "Manager";
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(new Claim[]
             {
             new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
             new Claim(ClaimTypes.Name, user.Login),
-            new Claim(ClaimTypes.Role, "Admin"),
-            new Claim(ClaimTypes.Role, "Manager")
-                // Add more claims as needed
+            new Claim(ClaimTypes.Role, role)
+
             }),
-            Expires = DateTime.UtcNow.AddDays(7), // Token expiration time
+            Expires = DateTime.UtcNow.AddDays(7),
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
         };
 
