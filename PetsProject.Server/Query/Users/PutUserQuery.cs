@@ -36,7 +36,7 @@ namespace PetsProject.Server.Query.Users
 
             await _dbContext.SaveChangesAsync();
 
-            var updatedUserDTO = UserDTO.From(user);
+            var updatedUserDTO = UserDTO.From(await _dbContext.Users.FindAsync(id));
             return updatedUserDTO;
         }
     }

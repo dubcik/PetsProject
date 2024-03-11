@@ -12,6 +12,7 @@ public class CustomerContext : DbContext
     public DbSet<Animal> Animals { get; set; }
     public DbSet<AnimalType> AnimalTypes { get; set; }
     public DbSet<HotelSpace> HotelSpaces { get; set; }
+    public DbSet<Hotel> Hotel { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<UserRole> UserRoles { get; set; }
 

@@ -1,6 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PetsProject.Server.Models;
+using PetsProject.Server.Query.Animal;
+using PetsProject.Server.Query.Users;
+using static PetsProject.Server.Query.Animal.GetAnimalsQuery;
+using static PetsProject.Server.Query.Users.GetUserQuery;
 
 [Route("api/animals")]
 [ApiController]
@@ -14,17 +19,20 @@ public class AnimalsController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Roles = "Manager")]
+    [Authorize(Roles = "Manager,Admin")]
     public async Task<ActionResult<IEnumerable<Animal>>> GetAnimals()
     {
-        return await _context.Animals.ToListAsync();
+        var query = new GetAnimalsQuery(_context);
+        var animal = await query.GetAllAnimalsAsync();
+        return Ok(animal);
     }
 
     [HttpGet("{id}")]
-    [Authorize(Roles = "Manager")]
-    public async Task<ActionResult<Animal>> GetAnimal(int id)
+    [Authorize(Roles = "Manager,Admin")]
+    public async Task<ActionResult<AnimalDTO>> GetAnimal(int id)
     {
-        var animal = await _context.Animals.FindAsync(id);
+        var query = new GetAnimalsQuery(_context);
+        var animal = await query.GetAnimalByIdAsync(id);
 
         if (animal == null)
         {
@@ -35,58 +43,44 @@ public class AnimalsController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Manager")]
-    public async Task<ActionResult<Animal>> PostAnimal(Animal animal)
+    [Authorize(Roles = "Manager,Admin")]
+    public async Task<ActionResult<AnimalDTO>> PostAnimal(int cliendId, AnimalDTO animal)
     {
-        _context.Animals.Add(animal);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction(nameof(GetAnimal), new { id = animal.AnimalId }, animal);
+        var response = await new PostAnimalQuery(_context).PostAnimalAsync(cliendId, animal);
+        if (response == "failed: Animal exist" || response == "failed: Client does not exist" || response == "failed: AnimalType does not exist" )
+        {
+            return BadRequest(response);
+        }
+        var newAnimal = await _context.Animals.FirstOrDefaultAsync(u => u.AnimalId == animal.AnimalId);
+        var newUserDTO = AnimalDTO.From(newAnimal);
+        return CreatedAtAction(nameof(GetAnimal), new { id = animal.AnimalId }, newUserDTO);
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "Manager")]
-    public async Task<IActionResult> PutAnimal(int id, Animal animal)
+    [Authorize(Roles = "Manager,Admin")]
+    public async Task<IActionResult> PutAnimal(int id, int cliendId, AnimalDTO animal)
     {
-        if (id != animal.AnimalId)
+        var result = await new PutAnimalQuery(_context).PutAnimalAsync(id, cliendId, animal);
+
+        if (result == null)
         {
-            return BadRequest();
+            return NotFound();
         }
 
-        _context.Entry(animal).State = EntityState.Modified;
-
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!_context.Animals.Any(e => e.AnimalId == id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
-
-        return NoContent();
+        return Ok();
     }
 
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteAnimal(int id)
     {
-        var animal = await _context.Animals.FindAsync(id);
-        if (animal == null)
+        bool deleted = await new DeleteAnimalQuery(_context).DeleteAnimalAsync(id);
+
+        if (!deleted)
         {
             return NotFound();
         }
 
-        _context.Animals.Remove(animal);
-        await _context.SaveChangesAsync();
-
-        return NoContent();
+        return Ok();
     }
 }

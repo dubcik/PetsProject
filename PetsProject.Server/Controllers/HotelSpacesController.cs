@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PetsProject.Server.Models;
 
 [Route("api/hotelspaces")]
 [ApiController]
@@ -33,7 +34,7 @@ public class HotelSpacesController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Manager")]
+    [Authorize(Roles = "Manager,Admin")]
     public async Task<ActionResult<HotelSpace>> PostHotelSpace(int UserId, HotelSpace hotelSpace)
     {
         var userId = await _context.Users.FindAsync(UserId);
@@ -48,7 +49,7 @@ public class HotelSpacesController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "Manager")]
+    [Authorize(Roles = "Manager,Admin")]
     public async Task<IActionResult> PutHotelSpace(int id, int UserId, HotelSpace hotelSpace)
     {
         if (id != hotelSpace.HotelSpaceId)

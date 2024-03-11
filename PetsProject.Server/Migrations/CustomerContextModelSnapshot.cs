@@ -21,19 +21,19 @@ namespace PetsProject.Server.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Animal", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.Animal", b =>
                 {
-                    b.Property<int>("AnimalId")
+                    b.Property<long>("AnimalId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AnimalId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("AnimalId"));
 
-                    b.Property<int>("AnimalTypeId")
-                        .HasColumnType("int");
+                    b.Property<long>("AnimalTypeId")
+                        .HasColumnType("bigint");
 
-                    b.Property<int>("ClientId")
-                        .HasColumnType("int");
+                    b.Property<long>("ClientId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -48,13 +48,13 @@ namespace PetsProject.Server.Migrations
                     b.ToTable("Animals");
                 });
 
-            modelBuilder.Entity("AnimalType", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.AnimalType", b =>
                 {
-                    b.Property<int>("AnimalTypeId")
+                    b.Property<long>("AnimalTypeId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AnimalTypeId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("AnimalTypeId"));
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -67,45 +67,45 @@ namespace PetsProject.Server.Migrations
                     b.HasData(
                         new
                         {
-                            AnimalTypeId = 1,
+                            AnimalTypeId = 1L,
                             Description = "Cat"
                         },
                         new
                         {
-                            AnimalTypeId = 2,
+                            AnimalTypeId = 2L,
                             Description = "Dog"
                         },
                         new
                         {
-                            AnimalTypeId = 3,
+                            AnimalTypeId = 3L,
                             Description = "Snake"
                         },
                         new
                         {
-                            AnimalTypeId = 4,
+                            AnimalTypeId = 4L,
                             Description = "Humster"
                         });
                 });
 
-            modelBuilder.Entity("Booking", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.Booking", b =>
                 {
-                    b.Property<int>("BookingId")
+                    b.Property<long>("BookingId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BookingId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("BookingId"));
 
-                    b.Property<int>("AnimalId")
-                        .HasColumnType("int");
+                    b.Property<long>("AnimalId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("BookingDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("HotelSpaceId")
-                        .HasColumnType("int");
+                    b.Property<long>("HotelSpaceId")
+                        .HasColumnType("bigint");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("BookingId");
 
@@ -118,13 +118,13 @@ namespace PetsProject.Server.Migrations
                     b.ToTable("Booking");
                 });
 
-            modelBuilder.Entity("Client", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.Client", b =>
                 {
-                    b.Property<int>("ClientId")
+                    b.Property<long>("ClientId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ClientId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ClientId"));
 
                     b.Property<string>("Address")
                         .IsRequired()
@@ -165,32 +165,53 @@ namespace PetsProject.Server.Migrations
                     b.ToTable("Clients");
                 });
 
-            modelBuilder.Entity("HotelSpace", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.Hotel", b =>
                 {
-                    b.Property<int>("HotelSpaceId")
+                    b.Property<long>("HotelId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HotelSpaceId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("HotelId"));
 
-                    b.Property<int>("AnimalTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("CreatedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("HotelId")
-                        .HasColumnType("int");
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("HotelName")
                         .IsRequired()
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int>("LastModifiedById")
-                        .HasColumnType("int");
+                    b.HasKey("HotelId");
+
+                    b.ToTable("Hotel");
+                });
+
+            modelBuilder.Entity("PetsProject.Server.Models.HotelSpace", b =>
+                {
+                    b.Property<long>("HotelSpaceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("HotelSpaceId"));
+
+                    b.Property<long>("AnimalTypeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CreatedById")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("HotelId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("HotelName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<long>("LastModifiedById")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime?>("LastModifiedDate")
                         .HasColumnType("datetime2");
@@ -218,34 +239,13 @@ namespace PetsProject.Server.Migrations
                     b.ToTable("HotelSpaces");
                 });
 
-            modelBuilder.Entity("PetsProject.Server.Models.Hotel", b =>
-                {
-                    b.Property<int>("HotelId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HotelId"));
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("HotelName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(200)");
-
-                    b.HasKey("HotelId");
-
-                    b.ToTable("Hotel");
-                });
-
             modelBuilder.Entity("PetsProject.Server.Models.User", b =>
                 {
-                    b.Property<int>("UserId")
+                    b.Property<long>("UserId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("UserId"));
 
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("datetime2");
@@ -277,8 +277,8 @@ namespace PetsProject.Server.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
+                    b.Property<long>("RoleId")
+                        .HasColumnType("bigint");
 
                     b.Property<byte[]>("Salt")
                         .IsRequired()
@@ -294,27 +294,27 @@ namespace PetsProject.Server.Migrations
                     b.HasData(
                         new
                         {
-                            UserId = 1,
+                            UserId = 1L,
                             DateOfBirth = new DateTime(2002, 2, 15, 10, 30, 50, 0, DateTimeKind.Unspecified),
                             Email = "marius.bunescu@amdaris.com",
                             FirstName = "Marius",
                             IsActive = true,
                             LastName = "Bunescu",
                             Login = "admin",
-                            Password = "zB1+G2W7ToDOPZz/oRvTdLZFFn5TexMZjDWNLqeKQVSN6qecxJ+HhKYsgQzZyec4gobGczO2pRADP6vHiE710g==",
+                            Password = "JrMmrK6yf29xIkl2s7Q0Z9Uq+YpnTzGjYiHxnPOPndcPBhPMAjf0PSV/KmdlMrGkIwyy9A58+9Sk8NV5PNJdCA==",
                             PhoneNumber = "+37300000000",
-                            RoleId = 1,
-                            Salt = new byte[] { 204, 29, 126, 27, 101, 187, 78, 128, 206, 61, 156, 255, 161, 27, 211, 116, 182, 69, 22, 126, 83, 123, 19, 25, 140, 53, 141, 46, 167, 138, 65, 84 }
+                            RoleId = 1L,
+                            Salt = new byte[] { 38, 179, 38, 172, 174, 178, 127, 111, 113, 34, 73, 118, 179, 180, 52, 103, 213, 42, 249, 138, 103, 79, 49, 163, 98, 33, 241, 156, 243, 143, 157, 215 }
                         });
                 });
 
-            modelBuilder.Entity("UserRole", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.UserRole", b =>
                 {
-                    b.Property<int>("RoleId")
+                    b.Property<long>("RoleId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RoleId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RoleId"));
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -331,27 +331,27 @@ namespace PetsProject.Server.Migrations
                     b.HasData(
                         new
                         {
-                            RoleId = 1,
+                            RoleId = 1L,
                             Description = "Admin",
                             RoleName = "Admin"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = 2L,
                             Description = "Manager",
                             RoleName = "Manager"
                         });
                 });
 
-            modelBuilder.Entity("Animal", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.Animal", b =>
                 {
-                    b.HasOne("AnimalType", "AnimalType")
+                    b.HasOne("PetsProject.Server.Models.AnimalType", "AnimalType")
                         .WithMany("Animals")
                         .HasForeignKey("AnimalTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Client", "Client")
+                    b.HasOne("PetsProject.Server.Models.Client", "Client")
                         .WithMany("Animals")
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -362,15 +362,15 @@ namespace PetsProject.Server.Migrations
                     b.Navigation("Client");
                 });
 
-            modelBuilder.Entity("Booking", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.Booking", b =>
                 {
-                    b.HasOne("Animal", "Animal")
+                    b.HasOne("PetsProject.Server.Models.Animal", "Animal")
                         .WithMany()
                         .HasForeignKey("AnimalId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("HotelSpace", "HotelSpace")
+                    b.HasOne("PetsProject.Server.Models.HotelSpace", "HotelSpace")
                         .WithMany()
                         .HasForeignKey("HotelSpaceId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -389,9 +389,9 @@ namespace PetsProject.Server.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("HotelSpace", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.HotelSpace", b =>
                 {
-                    b.HasOne("AnimalType", "AnimalType")
+                    b.HasOne("PetsProject.Server.Models.AnimalType", "AnimalType")
                         .WithMany()
                         .HasForeignKey("AnimalTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -426,7 +426,7 @@ namespace PetsProject.Server.Migrations
 
             modelBuilder.Entity("PetsProject.Server.Models.User", b =>
                 {
-                    b.HasOne("UserRole", "Role")
+                    b.HasOne("PetsProject.Server.Models.UserRole", "Role")
                         .WithMany("Users")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -435,17 +435,17 @@ namespace PetsProject.Server.Migrations
                     b.Navigation("Role");
                 });
 
-            modelBuilder.Entity("AnimalType", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.AnimalType", b =>
                 {
                     b.Navigation("Animals");
                 });
 
-            modelBuilder.Entity("Client", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.Client", b =>
                 {
                     b.Navigation("Animals");
                 });
 
-            modelBuilder.Entity("UserRole", b =>
+            modelBuilder.Entity("PetsProject.Server.Models.UserRole", b =>
                 {
                     b.Navigation("Users");
                 });

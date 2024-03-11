@@ -6,7 +6,7 @@ namespace PetsProject.Server.Models
     public class Hotel
     {
         [Key]
-        public int HotelId { get; set; }
+        public long HotelId { get; set; }
 
         [Required]
         [Column(TypeName = "nvarchar(200)")]

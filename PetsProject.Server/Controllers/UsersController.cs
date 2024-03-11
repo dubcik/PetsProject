@@ -53,7 +53,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "Manager")]
+    [Authorize(Roles = "Manager,Admin")]
     public async Task<IActionResult> PutUser(int id, AddUserDTO user)
     {
         var result = await new PutUserQuery(_context).PutUsersAsync(id, user);
@@ -63,7 +63,7 @@ public class UsersController : ControllerBase
             return NotFound();
         }
 
-        return NoContent();
+        return Ok();
     }
 
     [HttpDelete("{id}")]
@@ -77,6 +77,6 @@ public class UsersController : ControllerBase
             return NotFound();
         }
 
-        return NoContent();
+        return Ok();
     }
 }

@@ -1,14 +1,17 @@
 ﻿using PetsProject.Server.Models;
 
-public class Booking
+namespace PetsProject.Server.Models
 {
-    public int BookingId { get; set; }
-    public DateTime BookingDate { get; set; }
-    public int UserId { get; set; } 
-    public int HotelSpaceId { get; set; } 
-    public int AnimalId { get; set; }
+    public class Booking
+    {
+        public long BookingId { get; set; }
+        public DateTime BookingDate { get; set; }
+        public long UserId { get; set; }
+        public long HotelSpaceId { get; set; }
+        public long AnimalId { get; set; }
 
-    public User User { get; set; }
-    public HotelSpace HotelSpace { get; set; }
-    public Animal Animal { get; set; }
+        public User User { get; set; }
+        public HotelSpace HotelSpace { get; set; }
+        public Animal Animal { get; set; }
+    }
 }

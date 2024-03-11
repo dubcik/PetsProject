@@ -10,7 +10,7 @@ namespace PetsProject.Server.Models
     public class User
     {
         [Key]
-        public int UserId { get; set; }
+        public long UserId { get; set; }
 
         [Column(TypeName = "nvarchar(200)")]
         public string Email { get; set; }
@@ -40,7 +40,7 @@ namespace PetsProject.Server.Models
         public string PhoneNumber { get; set; }
 
         [Required]
-        public int RoleId { get; set; }
+        public long RoleId { get; set; }
 
         public UserRole Role { get; set; }
 

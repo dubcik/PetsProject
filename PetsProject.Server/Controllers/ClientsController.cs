@@ -1,6 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PetsProject.Server.Models;
+using PetsProject.Server.Query.Animal;
+using PetsProject.Server.Query.Client;
+using PetsProject.Server.Query.Users;
+using static PetsProject.Server.Query.Client.GetClientsQuery;
+using static PetsProject.Server.Query.Users.GetUserQuery;
 
 [Route("api/clients")]
 [ApiController]
@@ -14,16 +20,19 @@ public class ClientsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Client>>> GetClients()
+    public async Task<ActionResult<IEnumerable<ClientDTO>>> GetClients()
     {
-        return await _context.Clients.ToListAsync();
+        var query = new GetClientsQuery(_context);
+        var clients = await query.GetAllClientsAsync();
+        return Ok(clients);
     }
 
     [HttpGet("{id}")]
-    [Authorize(Roles = "Manager")]
-    public async Task<ActionResult<Client>> GetClient(int id)
+    [Authorize(Roles = "Manager,Admin")]
+    public async Task<ActionResult<ClientDTO>> GetClient(int id)
     {
-        var client = await _context.Clients.FindAsync(id);
+        var query = new GetClientsQuery(_context);
+        var client = await query.GetClientByIdAsync(id);
 
         if (client == null)
         {
@@ -34,58 +43,44 @@ public class ClientsController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Manager")]
-    public async Task<ActionResult<Client>> PostClient(Client client)
+    [Authorize(Roles = "Manager,Admin")]
+    public async Task<ActionResult<ClientDTO>> PostClient(bool hasAnimal,ClientDTO client)
     {
-        _context.Clients.Add(client);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction(nameof(GetClient), new { id = client.ClientId }, client);
+        var response = await new PostClientQuery(_context).PostClientAsync(client, hasAnimal);
+        if (response == "failed: Client exist")
+        {
+            return BadRequest(response);
+        }
+        var newClient = await _context.Clients.FirstOrDefaultAsync(u => u.ClientId == client.ClientId);
+        var newClientDTO = ClientDTO.From(newClient);
+        return CreatedAtAction(nameof(GetClient), new { id = client.ClientId }, newClientDTO);
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "Manager")]
-    public async Task<IActionResult> PutClient(int id, Client client)
+    [Authorize(Roles = "Manager,Admin")]
+    public async Task<IActionResult> PutClient(int id, ClientDTO clientDTO)
     {
-        if (id != client.ClientId)
+        var result = await new PutClientQuery(_context).PutClientAsync(id, clientDTO);
+
+        if (result == null)
         {
-            return BadRequest();
+            return NotFound();
         }
 
-        _context.Entry(client).State = EntityState.Modified;
-
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!_context.Clients.Any(e => e.ClientId == id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
-
-        return NoContent();
+        return Ok();
     }
 
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteClient(int id)
     {
-        var client = await _context.Clients.FindAsync(id);
-        if (client == null)
+        bool deleted = await new DeleteClientQuery(_context).DeleteClientAsync(id);
+
+        if (!deleted)
         {
             return NotFound();
         }
 
-        _context.Clients.Remove(client);
-        await _context.SaveChangesAsync();
-
-        return NoContent();
+        return Ok();
     }
 }

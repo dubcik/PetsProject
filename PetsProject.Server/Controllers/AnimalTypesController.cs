@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PetsProject.Server.Models;
 
 [Route("api/animaltypes")]
 [ApiController]
@@ -33,7 +34,7 @@ public class AnimalTypesController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Manager")]
+    [Authorize(Roles = "Manager,Admin")]
     public async Task<ActionResult<AnimalType>> PostAnimalType(AnimalType animalType)
     {
         _context.AnimalTypes.Add(animalType);
@@ -43,7 +44,7 @@ public class AnimalTypesController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "Manager")]
+    [Authorize(Roles = "Manager,Admin")]
     public async Task<IActionResult> PutAnimalType(int id, AnimalType animalType)
     {
         if (id != animalType.AnimalTypeId)

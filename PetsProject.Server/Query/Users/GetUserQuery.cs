@@ -17,7 +17,7 @@ namespace PetsProject.Server.Query.Users
             return (await _dbContext.Users
                 .Select(user => UserDTO.From(user))
                 .ToListAsync())
-                .OrderBy(d => d.FirstName).ToList();
+                .OrderBy(d => d.UserId).ToList();
         }
         public async Task<UserDTO> GetUsersByIdAsync(int id)
         {
@@ -37,7 +37,7 @@ namespace PetsProject.Server.Query.Users
 
         public class UserDTO
         {
-            public int UserId { get; private set; }
+            public long UserId { get; private set; }
             public string Email { get; set; }
             public string Login { set; get; }
             public string FirstName { get; set; }
@@ -45,7 +45,7 @@ namespace PetsProject.Server.Query.Users
             public DateTime DateOfBirth { get; set; }
             public bool IsActive { get; set; }
             public string PhoneNumber { get; set; }
-            public int RoleId { get; set; }
+            public long RoleId { get; set; }
 
             public static UserDTO From(User user) => new UserDTO
             {

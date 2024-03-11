@@ -17,6 +17,7 @@ namespace PetsProject.Server.Query.Users
             var existing = await _dbContext.Users.AnyAsync(c =>
                                         c.Email == user.Email);
             if (existing) { return "failed: User exist"; }
+
             var newUser = new User
             {
                 Email = user.Email,
@@ -40,7 +41,7 @@ namespace PetsProject.Server.Query.Users
 
         public class AddUserDTO
         {
-            public int UserId { get; private set; }
+            public long UserId { get; private set; }
             public string Email { get; set; }
             public string Login { set; get; }
             public  string Password { set; get; }
@@ -49,7 +50,7 @@ namespace PetsProject.Server.Query.Users
             public DateTime DateOfBirth { get; set; }
             public bool IsActive { get; set; }
             public string PhoneNumber { get; set; }
-            public int RoleId { get; set; }
+            public long RoleId { get; set; }
 
             public static AddUserDTO From(User user) => new AddUserDTO
             {

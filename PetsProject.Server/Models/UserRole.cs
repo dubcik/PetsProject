@@ -2,23 +2,26 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-public class UserRole
+namespace PetsProject.Server.Models
 {
-    [Key]
-    public int RoleId { get; set; }
+    public class UserRole
+    {
+        [Key]
+        public long RoleId { get; set; }
 
-    [Required]
-    [Column(TypeName = "nvarchar(100)")]
-    public string RoleName { get; set; }
+        [Required]
+        [Column(TypeName = "nvarchar(100)")]
+        public string RoleName { get; set; }
 
-    [Column(TypeName = "nvarchar(255)")]
-    public string Description { get; set; }
+        [Column(TypeName = "nvarchar(255)")]
+        public string Description { get; set; }
 
-    public ICollection<User> Users { get; set; }
+        public ICollection<User> Users { get; set; }
 
-    public static List<UserRole> PredefinedRoles = new List<UserRole>
+        public static List<UserRole> PredefinedRoles = new List<UserRole>
     {
         new UserRole { RoleId = 1, RoleName = "Admin", Description = "Admin" },
         new UserRole { RoleId = 2, RoleName = "Manager", Description = "Manager" },
     };
+    }
 }

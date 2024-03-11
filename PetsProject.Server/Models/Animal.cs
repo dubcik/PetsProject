@@ -1,26 +1,29 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-public class Animal
+namespace PetsProject.Server.Models
 {
-    [Key]
-    public int AnimalId { get; set; }
+    public class Animal
+    {
+        [Key]
+        public long AnimalId { get; set; }
 
-    [Required]
-    [Column(TypeName = "nvarchar(100)")]
-    public string Name { get; set; }
+        [Required]
+        [Column(TypeName = "nvarchar(100)")]
+        public string Name { get; set; }
 
-    // Foreign Key for AnimalType
-    public int AnimalTypeId { get; set; }
+        // Foreign Key for AnimalType
+        public long AnimalTypeId { get; set; }
 
-    // Navigation property for AnimalType
-    [ForeignKey("AnimalTypeId")]
-    public AnimalType AnimalType { get; set; }
+        // Navigation property for AnimalType
+        [ForeignKey("AnimalTypeId")]
+        public AnimalType AnimalType { get; set; }
 
-    // Foreign Key for Client
-    public int ClientId { get; set; }
+        // Foreign Key for Client
+        public long ClientId { get; set; }
 
-    // Navigation property for Client
-    [ForeignKey("ClientId")]
-    public Client Client { get; set; }
+        // Navigation property for Client
+        [ForeignKey("ClientId")]
+        public Client Client { get; set; }
+    }
 }
