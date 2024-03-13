@@ -1,29 +1,26 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Azure;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using PetsProject.Server.Models;
-using PetsProject.Server.Query.Animal;
-using PetsProject.Server.Query.Users;
-using static PetsProject.Server.Query.Animal.GetAnimalsQuery;
-using static PetsProject.Server.Query.Users.GetUserQuery;
+using PetsProject.Server.Query.AnimalQuery;
+using static PetsProject.Server.Query.AnimalQuery.AnimalService;
 
 [Route("api/animals")]
 [ApiController]
 public class AnimalsController : ControllerBase
 {
-    private readonly CustomerContext _context;
+    private readonly IAnimal _animalServices;
 
-    public AnimalsController(CustomerContext context)
+    public AnimalsController(IAnimal animalServices)
     {
-        _context = context;
+        _animalServices = animalServices;
     }
 
     [HttpGet]
     [Authorize(Roles = "Manager,Admin")]
     public async Task<ActionResult<IEnumerable<Animal>>> GetAnimals()
     {
-        var query = new GetAnimalsQuery(_context);
-        var animal = await query.GetAllAnimalsAsync();
+        var animal = await _animalServices.GetAllAnimalsAsync();
         return Ok(animal);
     }
 
@@ -31,40 +28,37 @@ public class AnimalsController : ControllerBase
     [Authorize(Roles = "Manager,Admin")]
     public async Task<ActionResult<AnimalDTO>> GetAnimal(int id)
     {
-        var query = new GetAnimalsQuery(_context);
-        var animal = await query.GetAnimalByIdAsync(id);
+        var animal = await _animalServices.GetAnimalByIdAsync(id);
 
         if (animal == null)
         {
             return NotFound();
         }
 
-        return animal;
+        return Ok(animal);
     }
 
     [HttpPost]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult<AnimalDTO>> PostAnimal(int cliendId, AnimalDTO animal)
+    public async Task<ActionResult> PostAnimal(int cliendId, AnimalDTO animal)
     {
-        var response = await new PostAnimalQuery(_context).PostAnimalAsync(cliendId, animal);
+        var response = await _animalServices.PostAnimalAsync(cliendId, animal);
         if (response == "failed: Animal exist" || response == "failed: Client does not exist" || response == "failed: AnimalType does not exist" )
         {
             return BadRequest(response);
         }
-        var newAnimal = await _context.Animals.FirstOrDefaultAsync(u => u.AnimalId == animal.AnimalId);
-        var newUserDTO = AnimalDTO.From(newAnimal);
-        return CreatedAtAction(nameof(GetAnimal), new { id = animal.AnimalId }, newUserDTO);
+
+        return Ok();
     }
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutAnimal(int id, int cliendId, AnimalDTO animal)
+    public async Task<IActionResult> PutAnimal(int cliendId, AnimalDTO animal)
     {
-        var result = await new PutAnimalQuery(_context).PutAnimalAsync(id, cliendId, animal);
-
-        if (result == null)
+        var response = await _animalServices.PutAnimalAsync(cliendId, animal);
+        if (response == "failed: Animal exist" || response == "failed: Client does not exist" || response == "failed: AnimalType does not exist")
         {
-            return NotFound();
+            return BadRequest(response);
         }
 
         return Ok();
@@ -74,7 +68,7 @@ public class AnimalsController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteAnimal(int id)
     {
-        bool deleted = await new DeleteAnimalQuery(_context).DeleteAnimalAsync(id);
+        bool deleted = await _animalServices.DeleteAnimalAsync(id);
 
         if (!deleted)
         {

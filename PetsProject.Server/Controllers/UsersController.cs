@@ -1,66 +1,61 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Azure;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PetsProject.Server.Models;
-using PetsProject.Server.Query.Users;
-using static PetsProject.Server.Query.Users.GetUserQuery;
-using static PetsProject.Server.Query.Users.PostUserQuery;
+using PetsProject.Server.Query.UsersQuery;
+using static PetsProject.Server.Query.UsersQuery.UserService;
 
 [Route("api/users")]
 [ApiController]
 public class UsersController : ControllerBase
 {
-    private readonly CustomerContext _context;
+    private readonly IUser _userServices;
 
-    public UsersController(CustomerContext context)
+    public UsersController(IUser userServices)
     {
-        _context = context;
+        _userServices = userServices;
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<UserDTO>>> GetUsers()
     {
-        var query = new GetUserQuery(_context);
-        var users = await query.GetAllUsersAsync(); 
-        return Ok(users);
+         var response = await _userServices.GetAllUsersAsync();
+         return Ok(response);
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<UserDTO>> GetUser(int id)
     {
-        var query = new GetUserQuery(_context);
-        var user = await query.GetUsersByIdAsync(id);
-        
-        if (user == null)
+        var response = await _userServices.GetUsersByIdAsync(id);
+
+        if (response == null)
         {
             return NotFound();
         }
 
-        return user;
+        return Ok(response);
     }
 
     [HttpPost]
-    public async Task<ActionResult<UserDTO>> PostUser(AddUserDTO user)
+    public async Task<ActionResult> PostUser(AddUserDTO user)
     {
-        var response = await new PostUserQuery(_context).PostUsersAsync(user);
+        var response = await _userServices.PostUsersAsync(user);
         if (response == "failed: User exist")
         {
             return BadRequest(response);
         }
-        var newUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == user.Email);
-        var newUserDTO = UserDTO.From(newUser);
-        return CreatedAtAction(nameof(GetUser), new { id = user.UserId }, newUserDTO);
+       
+        return Ok();
     }
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutUser(int id, AddUserDTO user)
+    public async Task<IActionResult> PutUser(AddUserDTO user)
     {
-        var result = await new PutUserQuery(_context).PutUsersAsync(id, user);
+        var response = await _userServices.PutUsersAsync(user);
 
-        if (result == null)
+        if (response == "failed: User exist")
         {
-            return NotFound();
+            return BadRequest(response);
         }
 
         return Ok();
@@ -70,7 +65,7 @@ public class UsersController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteUser(int id)
     {
-        bool deleted = await new DeleteUserQuery(_context).DeleteUserAsync(id);
+        bool deleted = await _userServices.DeleteUserAsync(id);
 
         if (!deleted)
         {

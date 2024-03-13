@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using System;
+using PetsProject.Server.Query.AnimalQuery;
+using PetsProject.Server.Query.AnimalTypeQuery;
+using PetsProject.Server.Query.UsersQuery;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,6 +58,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = false
         };
     });
+builder.Services.AddScoped<IUser, UserService>();
+builder.Services.AddScoped<IAnimal, AnimalService>();
+builder.Services.AddScoped<IAnimalType, AnimalTypeService>();
 
 var app = builder.Build();
 app.UseDefaultFiles();
