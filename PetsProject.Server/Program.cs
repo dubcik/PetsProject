@@ -3,6 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using PetsProject.Server.Query.AnimalQuery;
 using PetsProject.Server.Query.AnimalTypeQuery;
+using PetsProject.Server.Query.BookingQuery;
+using PetsProject.Server.Query.ClientQuery;
+using PetsProject.Server.Query.HotelQuery;
+using PetsProject.Server.Query.HotelSpaceQuery;
+using PetsProject.Server.Query.LoginQuery;
 using PetsProject.Server.Query.UsersQuery;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -61,6 +66,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddScoped<IUser, UserService>();
 builder.Services.AddScoped<IAnimal, AnimalService>();
 builder.Services.AddScoped<IAnimalType, AnimalTypeService>();
+builder.Services.AddScoped<IBooking, BookingService>();
+builder.Services.AddScoped<IClient, ClientService>();
+builder.Services.AddScoped<IHotel, HotelService>();
+builder.Services.AddScoped<IHotelSpace, HotelSpaceService>();
+builder.Services.AddScoped<ILogin, LoginService>();
 
 var app = builder.Build();
 app.UseDefaultFiles();

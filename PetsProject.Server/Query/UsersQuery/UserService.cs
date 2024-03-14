@@ -18,7 +18,7 @@ namespace PetsProject.Server.Query.UsersQuery
                 .ToListAsync())
                 .OrderBy(d => d.UserId).ToList();
         }
-        public async Task<UserDTO> GetUsersByIdAsync(int id)
+        public async Task<UserDTO> GetUsersByIdAsync(long id)
         {
             var response = new UserDTO();
             try {
@@ -33,10 +33,10 @@ namespace PetsProject.Server.Query.UsersQuery
             }
             return response;
         }
-        public async Task<string> PostUsersAsync(AddUserDTO user)
+        public async Task<string> PostUsersAsync(AddUserDTO addUserDTO)
         {
             var existing = await _dbContext.Users.AnyAsync(c =>
-                                        c.Email == user.Email);
+                                        c.Email == addUserDTO.Email);
             if (existing) 
             { 
                 return "failed: User exist"; 
@@ -44,17 +44,17 @@ namespace PetsProject.Server.Query.UsersQuery
 
             var newUser = new User
             {
-                Email = user.Email,
-                Login = user.Login,
-                Password = user.Password,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                DateOfBirth = user.DateOfBirth,
-                IsActive = user.IsActive,
-                PhoneNumber = user.PhoneNumber,
-                RoleId = user.RoleId,
+                Email = addUserDTO.Email,
+                Login = addUserDTO.Login,
+                Password = addUserDTO.Password,
+                FirstName = addUserDTO.FirstName,
+                LastName = addUserDTO.LastName,
+                DateOfBirth = addUserDTO.DateOfBirth,
+                IsActive = addUserDTO.IsActive,
+                PhoneNumber = addUserDTO.PhoneNumber,
+                RoleId = addUserDTO.RoleId,
             };
-            newUser.HashPassword(user.Password);
+            newUser.HashPassword(addUserDTO.Password);
 
             _dbContext.Users.Add(newUser);
 
@@ -62,32 +62,32 @@ namespace PetsProject.Server.Query.UsersQuery
 
             return "success";
         }
-        public async Task<string> PutUsersAsync(AddUserDTO userDTO)
+        public async Task<string> PutUsersAsync(AddUserDTO addUserDTO)
         {
-            var user = await _dbContext.Users.FindAsync(userDTO.UserId);
+            var user = await _dbContext.Users.FindAsync(addUserDTO.Email);
             if (user == null)
             {
-                return "failed: User exist";
+                return "failed: User does not exist";
             }
 
-            user.Email = userDTO.Email;
-            user.Login = userDTO.Login;
-            if (!user.VerifyPassword(userDTO.Password))
+            user.Email = addUserDTO.Email;
+            user.Login = addUserDTO.Login;
+            if (!user.VerifyPassword(addUserDTO.Password))
             {
-                user.HashPassword(userDTO.Password);
+                user.HashPassword(addUserDTO.Password);
             }
-            user.FirstName = userDTO.FirstName;
-            user.LastName = userDTO.LastName;
-            user.DateOfBirth = userDTO.DateOfBirth;
-            user.IsActive = userDTO.IsActive;
-            user.PhoneNumber = userDTO.PhoneNumber;
-            user.RoleId = userDTO.RoleId;
+            user.FirstName = addUserDTO.FirstName;
+            user.LastName = addUserDTO.LastName;
+            user.DateOfBirth = addUserDTO.DateOfBirth;
+            user.IsActive = addUserDTO.IsActive;
+            user.PhoneNumber = addUserDTO.PhoneNumber;
+            user.RoleId = addUserDTO.RoleId;
 
             await _dbContext.SaveChangesAsync();
 
             return "success";
         }
-        public async Task<bool> DeleteUserAsync(int id)
+        public async Task<bool> DeleteUserAsync(long id)
         {
             var user = await _dbContext.Users.FindAsync(id);
             if (user == null) return false;
@@ -123,7 +123,6 @@ namespace PetsProject.Server.Query.UsersQuery
         }
         public class AddUserDTO
         {
-            public long UserId { get; private set; }
             public string Email { get; set; }
             public string Login { set; get; }
             public string Password { set; get; }
@@ -136,7 +135,6 @@ namespace PetsProject.Server.Query.UsersQuery
 
             public static AddUserDTO From(User user) => new AddUserDTO
             {
-                UserId = user.UserId,
                 Email = user.Email,
                 Login = user.Login,
                 Password = user.Password,

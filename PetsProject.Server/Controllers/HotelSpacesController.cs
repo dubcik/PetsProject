@@ -1,110 +1,78 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using PetsProject.Server.Models;
+using PetsProject.Server.Query.HotelSpaceQuery;
+using static PetsProject.Server.Query.HotelSpaceQuery.HotelSpaceService;
 
 [Route("api/hotelspaces")]
 [ApiController]
 public class HotelSpacesController : ControllerBase
 {
-    private readonly CustomerContext _context;
+    private readonly IHotelSpace _hotelSpace;
 
-    public HotelSpacesController(CustomerContext context)
+    public HotelSpacesController(IHotelSpace hotelSpace)
     {
-        _context = context;
+        _hotelSpace = hotelSpace;
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<HotelSpace>>> GetHotelSpaces()
     {
-        return await _context.HotelSpaces.ToListAsync();
+        var response = await _hotelSpace.GetAllHotelSpacesAsync();
+        return Ok(response);
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<HotelSpace>> GetHotelSpace(int id)
     {
-        var hotelSpace = await _context.HotelSpaces.FindAsync(id);
+        var response = await _hotelSpace.GetHotelSpaceByIdAsync(id);
 
-        if (hotelSpace == null)
+        if (response == null)
         {
             return NotFound();
         }
 
-        return hotelSpace;
+        return Ok(response);
     }
 
     [HttpPost]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult<HotelSpace>> PostHotelSpace(int UserId, HotelSpace hotelSpace)
+    public async Task<ActionResult> PostHotelSpace(AddHotelSpaceDTO hotelSpace)
     {
-        var userId = await _context.Users.FindAsync(UserId);
+        var response = await _hotelSpace.PostHotelSpaceAsync(hotelSpace);
+        if (response == "failed: HotelSpace exist")
+        {
+            return BadRequest(response);
+        }
 
-        hotelSpace.CreatedById = userId.UserId;
-        hotelSpace.CreatedDate = DateTime.UtcNow;
-
-        _context.HotelSpaces.Add(hotelSpace);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction(nameof(GetHotelSpace), new { id = hotelSpace.HotelSpaceId }, hotelSpace);
+        return Ok();
     }
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutHotelSpace(int id, int UserId, HotelSpace hotelSpace)
+    public async Task<IActionResult> PutHotelSpace(HotelSpaceDTO hotelSpace)
     {
-        if (id != hotelSpace.HotelSpaceId)
+        var response = await _hotelSpace.PutHotelSpaceAsync(hotelSpace);
+
+        if (response == "failed: HotelSpace does not exist")
         {
-            return BadRequest();
+            return BadRequest(response);
         }
 
-        var existingHotelSpace = await _context.HotelSpaces.AsNoTracking().FirstOrDefaultAsync(h => h.HotelSpaceId == id);
-        if (existingHotelSpace == null)
-        {
-            return NotFound();
-        }
-
-        hotelSpace.CreatedBy = existingHotelSpace.CreatedBy;
-        hotelSpace.CreatedDate = existingHotelSpace.CreatedDate;
-
-        var userId = await _context.Users.FindAsync(UserId);
-
-        hotelSpace.LastModifiedById = userId.UserId;
-        hotelSpace.LastModifiedDate = DateTime.UtcNow;
-
-        _context.Entry(hotelSpace).State = EntityState.Modified;
-
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!_context.HotelSpaces.Any(e => e.HotelSpaceId == id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
-
-        return NoContent();
+        return Ok();
     }
 
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteHotelSpace(int id)
     {
-        var hotelSpace = await _context.HotelSpaces.FindAsync(id);
-        if (hotelSpace == null)
+        bool deleted = await _hotelSpace.DeleteHotelSpaceAsync(id);
+
+        if (!deleted)
         {
             return NotFound();
         }
 
-        _context.HotelSpaces.Remove(hotelSpace);
-        await _context.SaveChangesAsync();
-
-        return NoContent();
+        return Ok();
     }
 }

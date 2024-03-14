@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using PetsProject.Server.Models;
-using PetsProject.Server.Query.AnimalQuery;
 using PetsProject.Server.Query.AnimalTypeQuery;
 using static PetsProject.Server.Query.AnimalTypeQuery.AnimalTypeService;
 
@@ -39,10 +37,10 @@ public class AnimalTypesController : ControllerBase
 
     [HttpPost]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult> PostAnimalType(AnimalTypeDTO animalType)
+    public async Task<ActionResult> PostAnimalType(AddAnimalTypeDTO animalType)
     {
         var response = await _animalTypeService.PostAnimalTypeAsync(animalType);
-        if (response == "failed: AnimalType does not exist")
+        if (response == "failed: AnimalType does does not exist")
         {
             return BadRequest(response);
         }
@@ -55,7 +53,7 @@ public class AnimalTypesController : ControllerBase
     public async Task<IActionResult> PutAnimalType(AnimalTypeDTO animalType)
     {
         var response = await _animalTypeService.PutAnimalTypeAsync(animalType);
-        if (response == "failed: AnimalType does not exist")
+        if (response == "failed: AnimalType does does not exist")
         {
             return BadRequest(response);
         }

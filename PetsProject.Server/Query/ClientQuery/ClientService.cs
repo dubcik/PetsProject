@@ -20,7 +20,7 @@ namespace PetsProject.Server.Query.ClientQuery
                 .ToListAsync())
                 .OrderBy(d => d.ClientId).ToList();
         }
-        public async Task<ClientDTO> GetClientByIdAsync(int id)
+        public async Task<ClientDTO> GetClientByIdAsync(long id)
         {
             var response = new ClientDTO();
             try {
@@ -35,26 +35,25 @@ namespace PetsProject.Server.Query.ClientQuery
             }
             return response;
         }
-        public async Task<string> PostClientAsync(AddClientDTO client)
+        public async Task<string> PostClientAsync(AddClientDTO addClientDTO)
         {
             var existing = await _dbContext.Clients.AnyAsync(c =>
-                                                c.ClientId == client.ClientId);
+                                                c.IDNP == addClientDTO.IDNP);
             if (existing)
             {
                 return "failed: Client exist";
             }
 
-            var newClient = new Models.Client
+            var newClient = new Client
             {
-                ClientId = client.ClientId,
-                IDNP = client.IDNP,
-                Surname = client.Surname,
-                Name = client.Name,
-                PhoneNumber = client.PhoneNumber,
-                Address = client.Address,
+                IDNP = addClientDTO.IDNP,
+                Surname = addClientDTO.Surname,
+                Name = addClientDTO.Name,
+                PhoneNumber = addClientDTO.PhoneNumber,
+                Address = addClientDTO.Address,
                 CreatedDate = DateTime.UtcNow,
-                VeterinarName = client.VeterinarName,
-                VeterinarContact = client.VeterinarContact
+                VeterinarName = addClientDTO.VeterinarName,
+                VeterinarContact = addClientDTO.VeterinarContact
             };
 
             _dbContext.Clients.Add(newClient);
@@ -63,32 +62,30 @@ namespace PetsProject.Server.Query.ClientQuery
 
             return "success";
         }
-        public async Task<string> PutClientAsync(ClientDTO clientDTO)
+        public async Task<string> PutClientAsync(AddClientDTO addClientDTO)
         {
 
             var client = await _dbContext.Clients
-                .Where(c => c.ClientId == clientDTO.ClientId).SingleOrDefaultAsync();
+                .Where(c => c.IDNP == addClientDTO.IDNP).SingleOrDefaultAsync();
 
             if (client == null)
             {
                 return "failed: Client exist";
             }
 
-            client.ClientId = clientDTO.ClientId;
-            client.IDNP = clientDTO.IDNP;
-            client.Surname = clientDTO.Surname;
-            client.Name = clientDTO.Name;
-            client.PhoneNumber = clientDTO.PhoneNumber;
-            client.Address = clientDTO.Address;
-            client.VeterinarName = clientDTO.VeterinarName;
-            client.VeterinarContact = clientDTO.VeterinarContact;
-            client.Animals = clientDTO.Animals as ICollection<Models.Animal>;
+            client.IDNP = addClientDTO.IDNP;
+            client.Surname = addClientDTO.Surname;
+            client.Name = addClientDTO.Name;
+            client.PhoneNumber = addClientDTO.PhoneNumber;
+            client.Address = addClientDTO.Address;
+            client.VeterinarName = addClientDTO.VeterinarName;
+            client.VeterinarContact = addClientDTO.VeterinarContact;
 
             await _dbContext.SaveChangesAsync();
 
             return "success";
         }
-        public async Task<bool> DeleteClientAsync(int id)
+        public async Task<bool> DeleteClientAsync(long id)
         {
             var client = await _dbContext.Clients.FindAsync(id);
             if (client == null) return false;
@@ -97,9 +94,25 @@ namespace PetsProject.Server.Query.ClientQuery
             await _dbContext.SaveChangesAsync();
             return true;
         }
+        public async Task<string> UpdateClientAnimalsAsync(long clientId, AddAnimalDTO addAnimalDTO)
+        {
+
+            var client = await _dbContext.Clients
+                .Where(c => c.ClientId == clientId).SingleOrDefaultAsync();
+
+            if (client == null)
+            {
+                return "failed: Client not exist";
+            }
+
+            client.Animals = (ICollection<Animal>?)addAnimalDTO;
+
+            await _dbContext.SaveChangesAsync();
+
+            return "success";
+        }
         public class AddClientDTO
         {
-            public long ClientId { get; set; }
             public string IDNP { get; set; }
             public string Surname { set; get; }
             public string Name { get; set; }
@@ -112,7 +125,6 @@ namespace PetsProject.Server.Query.ClientQuery
 
             public static AddClientDTO From(Client client) => new AddClientDTO
             {
-                ClientId = client.ClientId,
                 IDNP = client.IDNP,
                 Surname = client.Surname,
                 Name = client.Name,

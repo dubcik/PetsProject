@@ -19,7 +19,7 @@ namespace PetsProject.Server.Query.AnimalQuery
                 .ToListAsync())
                 .OrderBy(d => d.AnimalId).ToList();
         }
-        public async Task<AnimalDTO> GetAnimalByIdAsync(int id)
+        public async Task<AnimalDTO> GetAnimalByIdAsync(long id)
         {
             var response = new AnimalDTO();
             try {
@@ -34,38 +34,39 @@ namespace PetsProject.Server.Query.AnimalQuery
             }
             return response;
         }
-        public async Task<string> PostAnimalAsync(int clientId, AnimalDTO animal)
+        public async Task<string> PostAnimalAsync(AddAnimalDTO addAnimalDTO)
         {
             var existing = await _dbContext.Animals.AnyAsync(c =>
-                                                c.AnimalId == animal.AnimalId);
+                                                c.Name == addAnimalDTO.Name
+                                                && c.AnimalTypeId == addAnimalDTO.AnimalTypeId
+                                                && c.ClientId == addAnimalDTO.ClientId);
             if (existing) 
             {
                 return "failed: Animal exist"; 
             }
             var client = await _dbContext.Clients
-                .Where(c => c.ClientId == clientId).SingleOrDefaultAsync();
+                .Where(c => c.ClientId == addAnimalDTO.ClientId).SingleOrDefaultAsync();
 
             if (client == null)
             {
-                return "failed: Client does not exist";
+                return "failed: Client does does not exist";
             }
 
             var animalType = await _dbContext.AnimalTypes
-                .Where(at => at.AnimalTypeId == animal.AnimalTypeId)
+                .Where(at => at.AnimalTypeId == addAnimalDTO.AnimalTypeId)
                 .SingleOrDefaultAsync();
 
             if (animalType == null)
             {
-                return "failed: AnimalType does not exist";
+                return "failed: AnimalType does does not exist";
             }
 
             var newAnimal = new Animal
             {
-                AnimalId = animal.AnimalId,
-                Name = animal.Name,
-                AnimalTypeId = animal.AnimalTypeId,
+                Name = addAnimalDTO.Name,
+                AnimalTypeId = addAnimalDTO.AnimalTypeId,
                 AnimalType = animalType,
-                ClientId = animal.ClientId,
+                ClientId = addAnimalDTO.ClientId,
                 Client = client,
             };
 
@@ -75,41 +76,43 @@ namespace PetsProject.Server.Query.AnimalQuery
 
             return "success";
         }
-        public async Task<string> PutAnimalAsync(int clientId, AnimalDTO animalDTO)
+        public async Task<string> PutAnimalAsync(AddAnimalDTO addAnimalDTO)
         {
-            var Animal = await _dbContext.Animals.FindAsync(animalDTO.AnimalId);
+            var Animal = await _dbContext.Animals.SingleOrDefaultAsync(c =>
+                                                c.Name == addAnimalDTO.Name
+                                                && c.AnimalTypeId == addAnimalDTO.AnimalTypeId
+                                                && c.ClientId == addAnimalDTO.ClientId);
             if (Animal == null)
             {
                 return "failed: Animal exist";
             }
             var client = await _dbContext.Clients
-                .Where(c => c.ClientId == clientId).SingleOrDefaultAsync();
+                .Where(c => c.ClientId == addAnimalDTO.ClientId).SingleOrDefaultAsync();
 
             if (client == null)
             {
-                return "failed: Client does not exist";
+                return "failed: Client does does not exist";
             }
 
             var animalType = await _dbContext.AnimalTypes
-                .Where(at => at.AnimalTypeId == animalDTO.AnimalTypeId)
+                .Where(at => at.AnimalTypeId == addAnimalDTO.AnimalTypeId)
                 .SingleOrDefaultAsync();
 
             if (animalType == null)
             {
-                return "failed: AnimalType does not exist";
+                return "failed: AnimalType does does not exist";
             }
 
-            Animal.AnimalId = animalDTO.AnimalId;
-            Animal.Name = animalDTO.Name;
-            Animal.AnimalTypeId = animalDTO.AnimalTypeId;
+            Animal.Name = addAnimalDTO.Name;
+            Animal.AnimalTypeId = addAnimalDTO.AnimalTypeId;
             Animal.AnimalType = animalType;
-            Animal.ClientId = animalDTO.ClientId;
+            Animal.ClientId = addAnimalDTO.ClientId;
             Animal.Client = client;
             await _dbContext.SaveChangesAsync();
 
             return "success";
         }
-        public async Task<bool> DeleteAnimalAsync(int id)
+        public async Task<bool> DeleteAnimalAsync(long id)
         {
             var animal = await _dbContext.Animals.FindAsync(id);
             if (animal == null) return false;
@@ -120,21 +123,15 @@ namespace PetsProject.Server.Query.AnimalQuery
         }
         public class AddAnimalDTO
         {
-            public long AnimalId { get; private set; }
             public string Name { get; set; }
             public long AnimalTypeId { set; get; }
-            public AnimalType AnimalType { set; get; }
             public long ClientId { get; set; }
-            public Models.Client Client { get; set; }
 
             public static AddAnimalDTO From(Animal animal) => new AddAnimalDTO
             {
-                AnimalId = animal.AnimalId,
                 Name = animal.Name,
                 AnimalTypeId = animal.AnimalTypeId,
-                AnimalType = animal.AnimalType,
                 ClientId = animal.ClientId,
-                Client = animal.Client
             };
         }
 

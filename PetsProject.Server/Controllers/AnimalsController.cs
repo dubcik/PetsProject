@@ -40,10 +40,10 @@ public class AnimalsController : ControllerBase
 
     [HttpPost]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult> PostAnimal(int cliendId, AnimalDTO animal)
+    public async Task<ActionResult> PostAnimal(AddAnimalDTO animal)
     {
-        var response = await _animalServices.PostAnimalAsync(cliendId, animal);
-        if (response == "failed: Animal exist" || response == "failed: Client does not exist" || response == "failed: AnimalType does not exist" )
+        var response = await _animalServices.PostAnimalAsync(animal);
+        if (response == "failed: Animal exist" || response == "failed: Client does does not exist" || response == "failed: AnimalType does does not exist" )
         {
             return BadRequest(response);
         }
@@ -53,10 +53,10 @@ public class AnimalsController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutAnimal(int cliendId, AnimalDTO animal)
+    public async Task<IActionResult> PutAnimal(AnimalDTO animal)
     {
-        var response = await _animalServices.PutAnimalAsync(cliendId, animal);
-        if (response == "failed: Animal exist" || response == "failed: Client does not exist" || response == "failed: AnimalType does not exist")
+        var response = await _animalServices.PutAnimalAsync(animal);
+        if (response == "failed: Animal exist" || response == "failed: Client does does not exist" || response == "failed: AnimalType does does not exist")
         {
             return BadRequest(response);
         }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PetsProject.Server.Models;
+using static PetsProject.Server.Query.HotelSpaceQuery.HotelSpaceService;
 
 namespace PetsProject.Server.Query.HotelSpaceQuery
 {
@@ -18,7 +19,7 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
                 .ToListAsync())
                 .OrderBy(d => d.HotelSpaceId).ToList();
         }
-        public async Task<HotelSpaceDTO> GetHotelSpaceByIdAsync(int id)
+        public async Task<HotelSpaceDTO> GetHotelSpaceByIdAsync(long id)
         {
             var response = new HotelSpaceDTO();
             try
@@ -34,10 +35,12 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
             }
             return response;
         }
-        public async Task<string> PostHotelSpaceAsync(AddHotelSpaceDTO hotelSpaceDTO)
+        public async Task<string> PostHotelSpaceAsync(AddHotelSpaceDTO addHotelSpaceDTO)
         {
             var existing = await _dbContext.HotelSpaces.AnyAsync(c =>
-                                        c.HotelSpaceId == hotelSpaceDTO.HotelSpaceId);
+                                        c.HotelName == addHotelSpaceDTO.HotelName
+                                        && c.SpaceName == addHotelSpaceDTO.SpaceName
+                                        && c.AnimalTypeId == addHotelSpaceDTO.AnimalTypeId);
             if (existing)
             {
                 return "failed: HotelSpace exist";
@@ -45,16 +48,15 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
 
             var newHotelSpace = new HotelSpace
             {
-                HotelSpaceId = hotelSpaceDTO.HotelSpaceId,
-                HotelName = hotelSpaceDTO.HotelName,
-                SpaceName = hotelSpaceDTO.SpaceName,
-                TotalCapacity = hotelSpaceDTO.TotalCapacity,
+                HotelName = addHotelSpaceDTO.HotelName,
+                SpaceName = addHotelSpaceDTO.SpaceName,
+                TotalCapacity = addHotelSpaceDTO.TotalCapacity,
                 OccupiedSpaces = 0,
-                AnimalTypeId = hotelSpaceDTO.AnimalTypeId,
-                CreatedById = hotelSpaceDTO.CreatedById,
-                CreatedDate = hotelSpaceDTO.CreatedDate,
-                LastModifiedById = hotelSpaceDTO.LastModifiedById,
-                LastModifiedDate = hotelSpaceDTO.LastModifiedDate
+                AnimalTypeId = addHotelSpaceDTO.AnimalTypeId,
+                CreatedById = addHotelSpaceDTO.CreatedById,
+                CreatedDate = addHotelSpaceDTO.CreatedDate,
+                LastModifiedById = addHotelSpaceDTO.LastModifiedById,
+                LastModifiedDate = addHotelSpaceDTO.LastModifiedDate
             };
 
             _dbContext.HotelSpaces.Add(newHotelSpace);
@@ -63,30 +65,31 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
 
             return "success";
         }
-        public async Task<string> PutHotelSpaceAsync(HotelSpaceDTO hotelSpaceDTO)
+        public async Task<string> PutHotelSpaceAsync(AddHotelSpaceDTO addHotelSpaceDTO)
         {
-            var hotelSpace = await _dbContext.HotelSpaces.FindAsync(hotelSpaceDTO.HotelSpaceId);
+            var hotelSpace = await _dbContext.HotelSpaces.SingleOrDefaultAsync(c =>
+                                        c.HotelName == addHotelSpaceDTO.HotelName
+                                        && c.SpaceName == addHotelSpaceDTO.SpaceName
+                                        && c.AnimalTypeId == addHotelSpaceDTO.AnimalTypeId);
             if (hotelSpace == null)
             {
-                return "failed: HotelSpace not exist";
+                return "failed: HotelSpace does not exist";
             }
 
-            hotelSpace.HotelSpaceId = hotelSpaceDTO.HotelSpaceId;
-            hotelSpace.HotelName = hotelSpaceDTO.HotelName;
-            hotelSpace.SpaceName = hotelSpaceDTO.SpaceName;
-            hotelSpace.TotalCapacity = hotelSpaceDTO.TotalCapacity;
-            hotelSpace.OccupiedSpaces = hotelSpaceDTO.OccupiedSpaces;
-            hotelSpace.AnimalTypeId = hotelSpaceDTO.AnimalTypeId;
-            hotelSpace.CreatedById = hotelSpaceDTO.CreatedById;
-            hotelSpace.CreatedDate = hotelSpaceDTO.CreatedDate;
-            hotelSpace.LastModifiedById = hotelSpaceDTO.LastModifiedById;
-            hotelSpace.LastModifiedDate = hotelSpaceDTO.LastModifiedDate;
+            hotelSpace.HotelName = addHotelSpaceDTO.HotelName;
+            hotelSpace.SpaceName = addHotelSpaceDTO.SpaceName;
+            hotelSpace.TotalCapacity = addHotelSpaceDTO.TotalCapacity;
+            hotelSpace.AnimalTypeId = addHotelSpaceDTO.AnimalTypeId;
+            hotelSpace.CreatedById = addHotelSpaceDTO.CreatedById;
+            hotelSpace.CreatedDate = addHotelSpaceDTO.CreatedDate;
+            hotelSpace.LastModifiedById = addHotelSpaceDTO.LastModifiedById;
+            hotelSpace.LastModifiedDate = addHotelSpaceDTO.LastModifiedDate;
 
             await _dbContext.SaveChangesAsync();
 
             return "success";
         }
-        public async Task<bool> DeleteHotelSpaceAsync(int id)
+        public async Task<bool> DeleteHotelSpaceAsync(long id)
         {
             var hotelSpace = await _dbContext.HotelSpaces.FindAsync(id);
             if (hotelSpace == null)
@@ -128,7 +131,6 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
         }
         public class AddHotelSpaceDTO
         {
-            public long HotelSpaceId { get; set; }
             public string HotelName { get; set; }
             public string SpaceName { get; set; }
             public int TotalCapacity { get; set; }
@@ -140,7 +142,6 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
 
             public static AddHotelSpaceDTO From(HotelSpace hotelSpace) => new AddHotelSpaceDTO
             {
-                HotelSpaceId = hotelSpace.HotelSpaceId,
                 HotelName = hotelSpace.HotelName,
                 SpaceName = hotelSpace.SpaceName,
                 TotalCapacity = hotelSpace.TotalCapacity,

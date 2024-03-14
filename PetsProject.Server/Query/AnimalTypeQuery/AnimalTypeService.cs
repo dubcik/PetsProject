@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using PetsProject.Server.Models;
+using System.Runtime.CompilerServices;
 
 namespace PetsProject.Server.Query.AnimalTypeQuery
 {
@@ -19,7 +20,7 @@ namespace PetsProject.Server.Query.AnimalTypeQuery
                 .ToListAsync())
                 .OrderBy(d => d.AnimalTypeId).ToList();
         }
-        public async Task<AnimalTypeDTO> GetAnimalTypeByIdAsync(int id)
+        public async Task<AnimalTypeDTO> GetAnimalTypeByIdAsync(long id)
         {
             var response = new AnimalTypeDTO();
             try {
@@ -34,10 +35,10 @@ namespace PetsProject.Server.Query.AnimalTypeQuery
             }
             return response;
         }
-        public async Task<string> PostAnimalTypeAsync(AnimalTypeDTO animalType)
+        public async Task<string> PostAnimalTypeAsync(AddAnimalTypeDTO addAnimalTypeDTO)
         {
             var existing = await _dbContext.AnimalTypes.AnyAsync(c =>
-                                                c.AnimalTypeId == animalType.AnimalTypeId);
+                                                c.Description == addAnimalTypeDTO.Description);
             if (existing) 
             {
                 return "failed: AnimalType exist"; 
@@ -45,8 +46,7 @@ namespace PetsProject.Server.Query.AnimalTypeQuery
 
             var newAnimalType = new AnimalType
             {
-                AnimalTypeId = animalType.AnimalTypeId,
-                Description = animalType.Description
+                Description = addAnimalTypeDTO.Description
             };
 
             _dbContext.AnimalTypes.Add(newAnimalType);
@@ -55,25 +55,23 @@ namespace PetsProject.Server.Query.AnimalTypeQuery
 
             return "success";
         }
-        public async Task<string> PutAnimalTypeAsync(AnimalTypeDTO animalTypeDTO)
+        public async Task<string> PutAnimalTypeAsync(AddAnimalTypeDTO addAnimalTypeDTO)
         {
             var animalType = await _dbContext.AnimalTypes
-                .Where(at => at.AnimalTypeId == animalTypeDTO.AnimalTypeId)
-                .SingleOrDefaultAsync();
+                .SingleOrDefaultAsync(c => c.Description == addAnimalTypeDTO.Description);
 
             if (animalType == null)
             {
-                return "failed: AnimalType does not exist";
+                return "failed: AnimalType does does not exist";
             }
 
-            animalType.AnimalTypeId = animalTypeDTO.AnimalTypeId;
-            animalType.Description = animalTypeDTO.Description;
+            animalType.Description = addAnimalTypeDTO.Description;
 
             await _dbContext.SaveChangesAsync();
 
             return "success";
         }
-        public async Task<bool> DeleteAnimalTypeAsync(int id)
+        public async Task<bool> DeleteAnimalTypeAsync(long id)
         {
             var animalType = await _dbContext.AnimalTypes.FindAsync(id);
             if (animalType == null)
@@ -86,6 +84,15 @@ namespace PetsProject.Server.Query.AnimalTypeQuery
             await _dbContext.SaveChangesAsync();
 
             return true;
+        }
+        public class AddAnimalTypeDTO
+        {
+            public string Description { get; set; }
+
+            public static AddAnimalTypeDTO From(AnimalType animal) => new AddAnimalTypeDTO
+            {
+                Description = animal.Description
+            };
         }
         public class AnimalTypeDTO
         {

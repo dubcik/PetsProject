@@ -1,0 +1,77 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using PetsProject.Server.Query.HotelQuery;
+using static PetsProject.Server.Query.HotelQuery.HotelService;
+
+[Route("api/hotels")]
+[ApiController]
+public class HotelController : ControllerBase
+{
+    private readonly IHotel _hotel;
+
+    public HotelController(IHotel hotel)
+    {
+        _hotel = hotel;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<HotelDTO>>> GetHotelSpaces()
+    {
+        var response = await _hotel.GetAllHotelsAsync();
+        return Ok(response);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<HotelDTO>> GetHotelSpace(int id)
+    {
+        var response = await _hotel.GetHotelByIdAsync(id);
+
+        if (response == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(response);
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Manager,Admin")]
+    public async Task<IActionResult> PostHotelSpace(AddHotelDTO hotel)
+    {
+        var response = await _hotel.PostHotelAsync(hotel);
+        if (response == "failed: Hotel exist")
+        {
+            return BadRequest(response);
+        }
+
+        return Ok();
+    }
+
+    [HttpPut("{id}")]
+    [Authorize(Roles = "Manager,Admin")]
+    public async Task<IActionResult> PutHotelSpace(HotelDTO hotelSpace)
+    {
+        var response = await _hotel.PutHotelAsync(hotelSpace);
+
+        if (response == "failed: Hotel does not exist")
+        {
+            return BadRequest(response);
+        }
+
+        return Ok();
+    }
+
+    [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DeleteHotelSpace(int id)
+    {
+        bool deleted = await _hotel.DeleteHotelAsync(id);
+
+        if (!deleted)
+        {
+            return NotFound();
+        }
+
+        return Ok();
+    }
+}

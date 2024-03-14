@@ -5,9 +5,9 @@ namespace PetsProject.Server.Query.ClientQuery
     public interface IClient
     {
         public Task<IEnumerable<ClientDTO>> GetAllClientsAsync();
-        public Task<ClientDTO> GetClientByIdAsync(int id);
-        public Task<string> PostClientAsync(AddClientDTO client);
-        public Task<string> PutClientAsync(ClientDTO clientDTO);
-        public Task<bool> DeleteClientAsync(int id);
+        public Task<ClientDTO> GetClientByIdAsync(long id);
+        public Task<string> PostClientAsync(AddClientDTO addClientDTO);
+        public Task<string> PutClientAsync(AddClientDTO addClientDTO);
+        public Task<bool> DeleteClientAsync(long id);
     }
 }

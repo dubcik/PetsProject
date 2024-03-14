@@ -16,7 +16,7 @@ namespace PetsProject.Server.Models
 
         public ICollection<Animal> Animals { get; set; }
 
-        public static List<AnimalType> PredefinedTypes =
+        public static readonly List<AnimalType> PredefinedTypes =
         [
             new AnimalType { AnimalTypeId = 1, Description = "Cat" },
             new AnimalType { AnimalTypeId = 2, Description = "Dog" },

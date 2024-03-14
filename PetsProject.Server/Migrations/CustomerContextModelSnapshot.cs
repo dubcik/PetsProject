@@ -301,10 +301,10 @@ namespace PetsProject.Server.Migrations
                             IsActive = true,
                             LastName = "Bunescu",
                             Login = "admin",
-                            Password = "JrMmrK6yf29xIkl2s7Q0Z9Uq+YpnTzGjYiHxnPOPndcPBhPMAjf0PSV/KmdlMrGkIwyy9A58+9Sk8NV5PNJdCA==",
+                            Password = "VbmoBtah/rL41mKYQpZFcDgHcGFj1nUkIJgcQNIP0U2Kz9kXvPoqdQ/7fYo9J/7c8q7hM533EWuSkbIftx4yOw==",
                             PhoneNumber = "+37300000000",
                             RoleId = 1L,
-                            Salt = new byte[] { 38, 179, 38, 172, 174, 178, 127, 111, 113, 34, 73, 118, 179, 180, 52, 103, 213, 42, 249, 138, 103, 79, 49, 163, 98, 33, 241, 156, 243, 143, 157, 215 }
+                            Salt = new byte[] { 85, 185, 168, 6, 214, 161, 254, 178, 248, 214, 98, 152, 66, 150, 69, 112, 56, 7, 112, 97, 99, 214, 117, 36, 32, 152, 28, 64, 210, 15, 209, 77 }
                         });
                 });
 

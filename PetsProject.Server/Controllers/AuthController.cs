@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Azure;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using PetsProject.Server.Models;
+using PetsProject.Server.Query.LoginQuery;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -10,53 +12,22 @@ using System.Text;
 [ApiController]
 public class AuthController : ControllerBase
 {
-    private readonly CustomerContext _context; 
-    private readonly IConfiguration _configuration;
+    private readonly ILogin _loginService;
 
-    public AuthController(CustomerContext context, IConfiguration configuration)
+    public AuthController(ILogin loginService)
     {
-        _context = context;
-        _configuration = configuration;
+        _loginService = loginService;
     }
 
     [HttpPost("login")]
-    public async Task<ActionResult<User>> Login([FromBody] LoginModel login)
+    public async Task<ActionResult<string>> Login([FromBody] LoginModel login)
     {
-        var user = await _context.Users
-            .Where(u => u.Login == login.Username)
-            .FirstOrDefaultAsync();
-
-        if (user == null || !user.VerifyPassword(login.Password))
+        var response = await _loginService.LoginAsync(login);
+        if (response == "failed: User exist")
         {
-            return Unauthorized();
+            return BadRequest(response);
         }
-        // Token creation logic
-        var tokenHandler = new JwtSecurityTokenHandler();
-        var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"]);
-        var role = user.RoleId == 1 ? "Admin" : "Manager";
-        var tokenDescriptor = new SecurityTokenDescriptor
-        {
-            Subject = new ClaimsIdentity(new Claim[]
-            {
-            new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-            new Claim(ClaimTypes.Name, user.Login),
-            new Claim(ClaimTypes.Role, role)
 
-            }),
-            Expires = DateTime.UtcNow.AddDays(7),
-            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
-        };
-
-        var token = tokenHandler.CreateToken(tokenDescriptor);
-        var tokenString = tokenHandler.WriteToken(token);
-
-        return Ok(new { Token = tokenString });
+        return Ok(new { Token = response });
     }
-}
-
-// Simple login model for demonstration
-public class LoginModel
-{
-    public string Username { get; set; }
-    public string Password { get; set; }
 }
