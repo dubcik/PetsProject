@@ -11,8 +11,10 @@ import { BookingComponent } from './booking/booking.component';
 import { AuthInterceptor } from './interceptor/auth.interceptor';
 import { LoginComponent } from './login/login.component';
 import { FormsModule } from '@angular/forms';
-import { SessionExpiredDialogComponent } from './user/dialogs/session-expired-dialog/session-expired-dialog.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { AuthService } from './service/auth.service.service';
+import { APP_CONFIG, CONFIGURATION, ConfigurationService } from './services/configuration.service';
 
 const routes: Routes = [
   { path: 'home', component: HomeComponent },
@@ -29,17 +31,22 @@ const routes: Routes = [
     ClientsComponent,
     AnimalsComponent,
     BookingComponent,
-    LoginComponent,
-    SessionExpiredDialogComponent
+    LoginComponent
   ],
   imports: [
     BrowserModule, 
     HttpClientModule,
     FormsModule,
     RouterModule.forRoot(routes),
-    BrowserAnimationsModule 
+    BrowserAnimationsModule,
+    MatToolbarModule
   ],
-  providers: [
+  exports: [RouterModule],
+  providers: [AuthService,
+    {
+      provide: CONFIGURATION,
+      useValue: APP_CONFIG // Use the configuration object here
+    },
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
   ],
   bootstrap: [AppComponent]

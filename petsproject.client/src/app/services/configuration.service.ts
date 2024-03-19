@@ -18,3 +18,6 @@ export class ConfigurationService {
 export interface Configuration {
   apiUrl: string;
 }
+export const APP_CONFIG: Configuration = {
+  apiUrl: 'https://localhost:64865' // Replace with your actual API URL
+};
