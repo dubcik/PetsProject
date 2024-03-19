@@ -49,7 +49,7 @@ public class HotelController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutHotelSpace(HotelDTO hotelSpace)
+    public async Task<IActionResult> PutHotelSpace(AddHotelDTO hotelSpace)
     {
         var response = await _hotel.PutHotelAsync(hotelSpace);
 

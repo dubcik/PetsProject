@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { ConfigurationService } from '../services/configuration.service';
 
 interface LoginResult {
   token: string;
@@ -14,9 +15,11 @@ export class AuthService {
   private currentUserSubject: BehaviorSubject<any>;
   public currentUser: Observable<any>;
 
-  constructor(private http: HttpClient) {
+  constructor(
+    private http: HttpClient,    
+    private readonly config: ConfigurationService) {
     const storedUser = localStorage.getItem('currentUser');
-    const user = storedUser ? JSON.parse(storedUser) : null; // Provide a fallback value here
+    const user = storedUser ? JSON.parse(storedUser) : null;
     this.currentUserSubject = new BehaviorSubject<any>(user);
     this.currentUser = this.currentUserSubject.asObservable();
   }
@@ -26,23 +29,24 @@ export class AuthService {
   }
 
   login(username: string, password: string) {
-    return this.http.post<LoginResult>(`/api/login`, { username, password })
+    return this.http.post<LoginResult>(`${this.config.apiUrl}/api/auth/login`, { username, password })
       .pipe(map(user => {
-        // store user details and jwt token in local storage to keep user logged in between page refreshes
         localStorage.setItem('currentUser', JSON.stringify(user));
         this.currentUserSubject.next(user);
         return user;
+      }),
+      catchError(error => {
+        console.error('Login error:', error);
+        return throwError(error);
       }));
   }
 
   logout() {
-    // remove user from local storage to log user out
     localStorage.removeItem('currentUser');
     this.currentUserSubject.next(null);
   }
 
   isAuthenticated(): boolean {
-    // Here you can also check for token expiration and other logic
     return !!this.currentUserValue;
   }
 }

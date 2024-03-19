@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { AuthService } from '../service/auth.service.service';
 
 interface WeatherForecast {
   date: string;
@@ -16,14 +17,16 @@ interface WeatherForecast {
 export class HomeComponent implements OnInit {
   public forecasts: WeatherForecast[] = [];
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private authService: AuthService ) {}
 
 
   ngOnInit() {
     this.getForecasts();
   }
 
-  getForecasts() {
+  getForecasts(): void {
     this.http.get<WeatherForecast[]>('/weatherforecast').subscribe(
       (result) => {
         this.forecasts = result;
@@ -32,6 +35,10 @@ export class HomeComponent implements OnInit {
         console.error(error);
       }
     );
+  }
+
+  logout(): void {
+    this.authService.logout();
   }
 
   title = 'petsproject.client';

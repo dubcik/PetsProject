@@ -6,7 +6,7 @@ namespace PetsProject.Server.Models
     public class Animal
     {
         [Key]
-        public long AnimalId { get; set; }
+        public long AnimalId { get; set; } // can change to Id
 
         [Required]
         [Column(TypeName = "nvarchar(100)")]

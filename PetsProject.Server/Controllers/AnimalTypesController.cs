@@ -50,7 +50,7 @@ public class AnimalTypesController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutAnimalType(AnimalTypeDTO animalType)
+    public async Task<IActionResult> PutAnimalType(AddAnimalTypeDTO animalType)
     {
         var response = await _animalTypeService.PutAnimalTypeAsync(animalType);
         if (response == "failed: AnimalType does does not exist")
