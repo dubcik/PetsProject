@@ -1,33 +1,123 @@
-<nav id="container">
-    <ul>
-      <li><a routerLink="/home">Home</a></li>
-      <li><a routerLink="/clients">Clients</a></li>
-      <li><a routerLink="/animals">Animals</a></li>
-      <li><a routerLink="/booking">Booking</a></li>
-      <li><button onclick="logout()"> Logout</button></li>
-    </ul>
-  </nav>
-<h1 id="tableLabel">Pet Hotel</h1>
+<header>
+    <div class="header-left">
+        <nav>
+            <a routerLink="/home">
+                <div class="logo"></div>
+            </a>
+        </nav>
+      <nav>
+        <a routerLink="/home">Home</a>
+        <a routerLink="/clients">Clients</a>
+        <a routerLink="/animals">Animals</a>
+        <a routerLink="/booking">Booking</a>
+      </nav>
+    </div>
+    <nav>
+      <a href="#" (click)="logout()">
+        <div class="logout-nav"></div>
+      </a>
+    </nav>
+  </header>
 
-<p>This component demonstrates fetching data from the server.</p>
+<h1 class="tableLabel">Pet Hotel</h1>
 
-<p *ngIf="!clients"><em>Loading... Please refresh once the ASP.NET backend has started. See <a href="https://aka.ms/jspsintegrationangular">https://aka.ms/jspsintegrationangular</a> for more details.</em></p>
+        <div class="tables-container">
+                    <table id="container" *ngIf="clients">
+                        <thead>
+                            <tr>
+                                <th>Client Id</th>
+                                <th>Name</th>
+                                <th>Surname</th>
+                                <th>Created Date</th>
+                                <th>Home Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let client of clients">
+                                <td>{{ client.clientId }}</td>
+                                <td>{{ client.name }}</td>
+                                <td>{{ client.surname }}</td>
+                                <td>{{ client.createdDate }}</td>
+                                <td>{{ client.address }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
 
-<table id="container" *ngIf="clients">
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Surname</th>
-            <th>Created Date</th>
-            <th>Home Address</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr *ngFor="let forecast of clients">
-            <td>{{ forecast.name }}</td>
-            <td>{{ forecast.surname }}</td>
-            <td>{{ forecast.createdDate }}</td>
-            <td>{{ forecast.address }}</td>
-        </tr>
-    </tbody>
-</table>
+                    <table id="container" *ngIf="pets">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Client Id</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let pet of pets">
+                                <td>{{ pet.name }}</td>
+                                <td>{{ pet.clientId }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table id="container" *ngIf="petsTypes">
+                        <thead>
+                            <tr>
+                                <th>Pet Type Id</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let petsType of petsTypes">
+                                <td>{{ petsType.animalTypeId }}</td>
+                                <td>{{ petsType.description }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+        </div>
+
+        <div class="tables-container2">
+            <table id="container" *ngIf="hotelSpaces">
+                <thead>
+                    <tr>
+                        <th>Hotel Name</th>
+                        <th>HotelSpace Id</th>
+                        <th>HotelSpace Name</th>            
+                        <th>Pet Type Id</th>
+                        <th>Last Modified</th>
+                        <th>Total Capacity</th>
+                        <th>Occupied Spaces</th>
+                        <th>Free Spaces</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let hotelSpace of hotelSpaces">
+                        <td>{{ hotelSpace.hotelName }}</td>
+                        <td>{{ hotelSpace.hotelSpaceId }}</td>
+                        <td>{{ hotelSpace.spaceName }}</td>
+                        <td>{{ hotelSpace.animalTypeId }}</td>
+                        <td>{{ hotelSpace.lastModifiedDate }}</td>
+                        <td>{{ hotelSpace.totalCapacity }}</td>
+                        <td>{{ hotelSpace.occupiedSpaces }}</td>
+                        <td>{{ hotelSpace.freeSpaces }}</td>
+                    </tr>
+                </tbody>
+            </table>
+                    <table id="container" *ngIf="hotels">
+                        <thead>
+                            <tr>
+                                <th>Hotel Id</th>
+                                <th>Hotel Name</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let hotel of hotels">
+                                <td>{{ hotel.hotelId }}</td>
+                                <td>{{ hotel.hotelName }}</td>
+                                <td>{{ hotel.description }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+        </div>
+
+        

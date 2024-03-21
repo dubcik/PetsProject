@@ -1,6 +1,104 @@
-#container {
-    background-color: goldenrod;
-    h1 {
-        margin: 0px;
-    }
+/* Logo styles */
+.logo {
+    background-image: url('../../images/logo.jpg');
+    background-origin: border-box;
+    margin: 1% 0 0 1%;
+    width: 100px;
+    height: 70px; /* Adjust based on your logo's size */
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border-radius: 30px; 
+}
+.logout-nav {
+    background-image: url('../../images/logout.jpg');
+    margin: 1% 0 0 1%;
+    width: 70px;
+    height: 70px; /* Adjust based on your logo's size */
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border-radius: 15px; 
+}
+/* Header and Navigation Styles */
+header {
+    background-color: rgba(255, 215, 0, 0.8); /* Bootstrap primary color with some opacity */
+    color: black;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0px 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+}
+
+header a {
+    color: black;
+    text-decoration: none;
+    font-size: 20px;
+    margin: 0 30px;
+}
+
+header a:hover {
+    text-decoration: underline;
+    font-size: 23px;
+}
+
+.logout-nav a {
+    display: flex;
+    align-items: center;
+    color: black;
+    text-decoration: none;
+}
+
+.logout-nav img {
+    width: 20px; /* Adjust size as needed */
+    height: auto;
+    margin-left: 8px; /* Space between text and icon */
+}
+
+.tables-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); /* Adjust minmax for your preferred minimum table width */
+    gap: 20px; /* Space between tables */
+    padding: 20px;
+}
+.tables-container2 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(300px, 1fr)); /* Adjust minmax for your preferred minimum table width */
+    gap: 20px; /* Space between tables */
+    padding: 20px;
+}
+.tables-container2 table:first-child {
+    grid-column: span 2; /* Make the first table larger */
+}
+
+.tableLabel{
+    font-size: 50px; 
+    padding: 10px;
+}
+table {
+    width: 100%; /* Make table width adjust to the container */
+    border-collapse: collapse;
+    margin-top: 20px;
+    border: 2px solid rgba(0, 123, 255, 0.8);
+}
+
+th, td {
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: rgba(0, 123, 255, 0.8);
+    color: white;
+}
+
+tr:hover {
+    background-color: #f5f5f5;
 }

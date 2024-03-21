@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.Server.Models;
 using PetsProject.Server.Query.AnimalTypeQuery;
 using static PetsProject.Server.Query.AnimalTypeQuery.AnimalTypeService;
 
@@ -16,14 +15,14 @@ public class AnimalTypesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<AnimalType>>> GetAnimalTypes()
+    public async Task<ActionResult<IEnumerable<AnimalTypeDTO>>> GetAnimalTypes()
     {
         var animalType = await _animalTypeService.GetAllAnimalTypesAsync();
         return Ok(animalType);
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<AnimalType>> GetAnimalType(int id)
+    public async Task<ActionResult<AnimalTypeDTO>> GetAnimalType(int id)
     {
         var animalType = await _animalTypeService.GetAnimalTypeByIdAsync(id);
 

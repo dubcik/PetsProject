@@ -39,17 +39,11 @@ export class AuthService {
           localStorage.setItem('currentUser', JSON.stringify({ token: response.token }));
           this.currentUserSubject.next({ token: response.token });
           return { token: response.token };
-         /* const token = response.token;
-          localStorage.setItem('currentUser', JSON.stringify({ token }));
-          this.currentUserSubject.next({ token });
-          return { token };*/
         }),
         catchError(error => {
           const backendErrorMessage = error.error?.message || 'Unknown error';
           console.error('Login error:', backendErrorMessage);
           return throwError(() => new Error(backendErrorMessage));
-          /*console.error('Login error:', error);
-          return throwError(() => new Error('Login failed'));*/
         })
       );
   }
@@ -57,7 +51,7 @@ export class AuthService {
   logout() {
     localStorage.removeItem('currentUser');
     this.currentUserSubject.next(null);
-    this.router.navigateByUrl('/');
+    this.router.navigateByUrl('/login');
   }
 
   isAuthenticated(): boolean {

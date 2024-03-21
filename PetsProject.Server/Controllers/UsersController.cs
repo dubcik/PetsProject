@@ -1,5 +1,4 @@
-﻿using Azure;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PetsProject.Server.Query.UsersQuery;
 using static PetsProject.Server.Query.UsersQuery.UserService;

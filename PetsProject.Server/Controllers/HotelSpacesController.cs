@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.Server.Models;
 using PetsProject.Server.Query.HotelSpaceQuery;
 using static PetsProject.Server.Query.HotelSpaceQuery.HotelSpaceService;
 
@@ -16,14 +15,14 @@ public class HotelSpacesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<HotelSpace>>> GetHotelSpaces()
+    public async Task<ActionResult<IEnumerable<HotelSpaceDTO>>> GetHotelSpaces()
     {
         var response = await _hotelSpace.GetAllHotelSpacesAsync();
         return Ok(response);
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<HotelSpace>> GetHotelSpace(int id)
+    public async Task<ActionResult<HotelSpaceDTO>> GetHotelSpace(int id)
     {
         var response = await _hotelSpace.GetHotelSpaceByIdAsync(id);
 

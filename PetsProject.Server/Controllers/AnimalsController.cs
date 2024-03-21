@@ -1,7 +1,5 @@
-﻿using Azure;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.Server.Models;
 using PetsProject.Server.Query.AnimalQuery;
 using static PetsProject.Server.Query.AnimalQuery.AnimalService;
 
@@ -18,7 +16,7 @@ public class AnimalsController : ControllerBase
 
     [HttpGet]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult<IEnumerable<Animal>>> GetAnimals()
+    public async Task<ActionResult<IEnumerable<AnimalDTO>>> GetAnimals()
     {
         var animal = await _animalServices.GetAllAnimalsAsync();
         return Ok(animal);
