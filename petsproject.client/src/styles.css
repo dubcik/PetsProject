@@ -1,4 +1,18 @@
 /* You can add global styles to this file, and also import other style files */
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+html, body { 
+    height: 100%; 
+}
+body { 
+    height: 100%;
+    margin: 0px; 
+    padding: 0px;
+    font-family: Arial, sans-serif;
+}
+
+@import "scss/ag-grid.scss";
+@import "~ag-grid-community/dist/styles/ag-grid.css";
+@import "~ag-grid-community/dist/styles/ag-theme-material.css";
+@import "scss/nav-bar/nav-bar.scss";
+@import "scss/style.scss";
+@import "~angular-calendar/css/angular-calendar.css";

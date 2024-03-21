@@ -1,0 +1,66 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { ConfigurationService } from '../services/configuration.service';
+import { Router } from '@angular/router';
+
+interface LoginResult {
+  token: string;
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AuthService {
+  private currentUserSubject: BehaviorSubject<any>;
+  public currentUser: Observable<any>;
+  session: any;
+
+  constructor(
+    private http: HttpClient,    
+    private readonly config: ConfigurationService,
+    private router: Router ) {
+    const storedUser = localStorage.getItem('currentUser');
+    const user = storedUser ? JSON.parse(storedUser) : null;
+    this.currentUserSubject = new BehaviorSubject<any>(user);
+    this.currentUser = this.currentUserSubject.asObservable();
+  }
+
+  public get currentUserValue() {
+    return this.currentUserSubject.value;
+  }
+
+  login(username: string, password: string) {
+    console.log(`Sending login request to: ${this.config.apiUrl}/api/auth/login`);
+    return this.http.post<{token: string}>(`${this.config.apiUrl}/api/auth/login`, { username, password })
+      .pipe(
+        map(response => {
+          localStorage.setItem('currentUser', JSON.stringify({ token: response.token }));
+          this.currentUserSubject.next({ token: response.token });
+          return { token: response.token };
+         /* const token = response.token;
+          localStorage.setItem('currentUser', JSON.stringify({ token }));
+          this.currentUserSubject.next({ token });
+          return { token };*/
+        }),
+        catchError(error => {
+          const backendErrorMessage = error.error?.message || 'Unknown error';
+          console.error('Login error:', backendErrorMessage);
+          return throwError(() => new Error(backendErrorMessage));
+          /*console.error('Login error:', error);
+          return throwError(() => new Error('Login failed'));*/
+        })
+      );
+  }
+
+  logout() {
+    localStorage.removeItem('currentUser');
+    this.currentUserSubject.next(null);
+    this.router.navigateByUrl('/');
+  }
+
+  isAuthenticated(): boolean {
+    return !!this.currentUserValue;
+  }
+}

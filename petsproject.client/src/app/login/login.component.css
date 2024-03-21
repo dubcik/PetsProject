@@ -1,0 +1,82 @@
+
+body, html {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-image: url('../../images/background.webp'); /* Update the path */
+    background-size: 90%;
+    background-position: center;
+}
+
+body {
+    font-family: Arial, sans-serif;
+}
+
+/* Container */
+#container {
+    background-color: rgba(255, 215, 0, 0.8); /* goldenrod with some opacity */
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    width: 300px;
+}
+
+/* Logo styles */
+.logo {
+    background-image: url('../../images/logo.jpg');
+    height: 200px; /* Adjust based on your logo's size */
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    margin-bottom: 20px;
+}
+
+/* Form styles */
+form.fw {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    margin-bottom: 5px;
+    display: block;
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+/* Button styles */
+button[type="submit"] {
+    background-color: #4CAF50; /* Green */
+    color: white;
+    padding: 15px 20px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button[type="submit"]:hover {
+    background-color: #45a049;
+}
+
+/* Error message styles */
+.error {
+    background-color: #f44336; /* Red */
+    color: white;
+    padding: 10px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    text-align: center;
+}

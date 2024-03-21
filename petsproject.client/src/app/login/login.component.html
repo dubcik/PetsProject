@@ -1,17 +1,26 @@
-<div class="login-container">
-    <form (ngSubmit)="login()" #loginForm="ngForm">
-      <div *ngIf="error" class="error">
-        {{ error }}
+<body>
+      <div id="container" class="login">
+      
+          <div class="logo"></div>
+
+              <form name="form" (ngSubmit)="login()" #loginForm="ngForm" novalidate>
+                    <div *ngIf="error" class="error">
+                              {{ error }}
+                    </div>
+                    
+                    <div class="form-group">
+                            <label for="username">Username:</label>
+                            <input type="text" id="username" [(ngModel)]="username" name="username" required autofocus>
+                    </div>
+              
+                    <div class="form-group">
+                            <label for="password">Password:</label>
+                            <input type="password" id="password" [(ngModel)]="password" name="password" required>
+                    </div>
+                    
+                    <button type="submit" [disabled]="!loginForm.form.valid">Login</button>
+              </form>
+              
       </div>
-      <div class="form-group">
-        <label for="username">Username:</label>
-        <input type="text" id="username" [(ngModel)]="username" name="username" required autofocus>
-      </div>
-      <div class="form-group">
-        <label for="password">Password:</label>
-        <input type="password" id="password" [(ngModel)]="password" name="password" required>
-      </div>
-      <button type="submit" [disabled]="!loginForm.form.valid">Login</button>
-    </form>
-  </div>
+</body>
   

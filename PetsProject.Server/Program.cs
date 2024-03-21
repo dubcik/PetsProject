@@ -71,10 +71,20 @@ builder.Services.AddScoped<IClient, ClientService>();
 builder.Services.AddScoped<IHotel, HotelService>();
 builder.Services.AddScoped<IHotelSpace, HotelSpaceService>();
 builder.Services.AddScoped<ILogin, LoginService>();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowSpecificOrigin",
+        builder => builder.WithOrigins("https://localhost:4200") // Replace with your frontend origin
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
 
 var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
+
+// In Configure method, before UseAuthorization()
+app.UseCors("AllowSpecificOrigin");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

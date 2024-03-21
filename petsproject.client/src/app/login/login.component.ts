@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { AuthService } from '../service/auth.service.service';
+import { AuthService } from '../service/auth.service';
 import { Router } from '@angular/router';
+import { ConfigurationService } from '../services/configuration.service';
 
 @Component({
   selector: 'app-login',
@@ -22,7 +23,7 @@ export class LoginComponent {
           this.router.navigate(['/home']);
         },
         error: (err) => {
-          this.error = 'Failed to login: ' + (err.error || 'Unknown error');
+          this.error = 'Failed to login: ' + (err.error.message || 'Unknown error');
         }
       });
     }

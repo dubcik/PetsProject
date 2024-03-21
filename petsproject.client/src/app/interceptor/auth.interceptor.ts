@@ -7,17 +7,13 @@ import {
   HttpErrorResponse
 } from '@angular/common/http';
 import { Observable, catchError, throwError } from 'rxjs';
-import { AuthService } from '../service/auth.service.service';
-import { MatDialog } from '@angular/material/dialog';
+import { AuthService } from '../service/auth.service';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
-
-  private isRefreshingToken: boolean = false;
   
   constructor(
-    private authService: AuthService,
-    private readonly dialog: MatDialog
+    private authService: AuthService
     ) {}
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const currentUser = this.authService.currentUserValue;
@@ -29,7 +25,8 @@ export class AuthInterceptor implements HttpInterceptor {
       });
     }
   
-    return next.handle(request).pipe(
+    return next.handle(request);
+    /*next.handle(request).pipe(
       catchError(error => {
           if (error instanceof HttpErrorResponse) {
               switch (error.status) {
@@ -41,7 +38,7 @@ export class AuthInterceptor implements HttpInterceptor {
           }
 
           return throwError(() => error);
-      }));
+      }));*/
   }
 
   private handle4XXError(request: HttpRequest<any>, error: HttpErrorResponse): Observable<HttpEvent<any>> {

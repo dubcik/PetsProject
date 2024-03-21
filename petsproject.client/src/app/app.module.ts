@@ -13,16 +13,15 @@ import { LoginComponent } from './login/login.component';
 import { FormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { AuthService } from './service/auth.service.service';
-import { APP_CONFIG, CONFIGURATION, ConfigurationService } from './services/configuration.service';
+import { AuthService } from './service/auth.service';
+import { ConfigurationService } from './services/configuration.service';
 
 const routes: Routes = [
-  { path: 'home', component: HomeComponent },
-  { path: 'clients', component: ClientsComponent },
-  { path: 'animals', component: AnimalsComponent },
-  { path: 'booking', component: BookingComponent },
-  { path: 'login', component: LoginComponent },
-  { path: '', redirectTo: '/home', pathMatch: 'full' } // Default route
+  { 
+    path: '', 
+     loadChildren: () =>
+        import('./public/public.module').then((m) => m.PublicModule),
+  }
 ];
 @NgModule({
   declarations: [
@@ -43,10 +42,7 @@ const routes: Routes = [
   ],
   exports: [RouterModule],
   providers: [AuthService,
-    {
-      provide: CONFIGURATION,
-      useValue: APP_CONFIG // Use the configuration object here
-    },
+    ConfigurationService,
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
   ],
   bootstrap: [AppComponent]
