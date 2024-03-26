@@ -23,7 +23,7 @@ export class LoginComponent {
           this.router.navigate(['/home']);
         },
         error: (err) => {
-          this.error = 'Failed to login: ' + (err.error.message || 'Unknown error');
+          this.error = 'Failed to login: ' + (err.message == "Unauthorized" ? "Incorrect username or password" : 'Unknown error');
         }
       });
     }

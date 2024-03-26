@@ -70,6 +70,7 @@ export class HomeComponent implements OnInit {
   logout(): void {
     this.authService.logout();
   }
+  
 goHome(): void {
   this.router.navigate(['/home']);
 }

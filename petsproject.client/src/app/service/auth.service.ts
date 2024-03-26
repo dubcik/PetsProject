@@ -32,7 +32,6 @@ export class AuthService {
   }
 
   login(username: string, password: string) {
-    console.log(`Sending login request to: ${this.config.apiUrl}/api/auth/login`);
     return this.http.post<{token: string}>(`${this.config.apiUrl}/api/auth/login`, { username, password })
       .pipe(
         map(response => {
@@ -41,7 +40,7 @@ export class AuthService {
           return { token: response.token };
         }),
         catchError(error => {
-          const backendErrorMessage = error.error?.message || 'Unknown error';
+          const backendErrorMessage = error.error || 'Unknown error';
           console.error('Login error:', backendErrorMessage);
           return throwError(() => new Error(backendErrorMessage));
         })
@@ -49,10 +48,25 @@ export class AuthService {
   }
 
   logout() {
-    localStorage.removeItem('currentUser');
-    this.currentUserSubject.next(null);
-    this.router.navigateByUrl('/login');
-  }
+    this.http.post(`${this.config.apiUrl}/api/auth/logout`, {})
+      .pipe(
+        catchError(error => {
+          const backendErrorMessage = error.error?.message || 'Unknown error';
+          console.error('Logout error:', backendErrorMessage);
+          return throwError(() => new Error(backendErrorMessage));
+        })
+      )
+      .subscribe({
+        next: (response) => {
+          console.log('Logout successful:', response);
+          // Proceed with client-side logout
+          localStorage.removeItem('currentUser');
+          this.currentUserSubject.next(null);
+          this.router.navigateByUrl('/login');
+        },
+        error: (error) => console.error('Logout failed:', error)
+      });
+}
 
   isAuthenticated(): boolean {
     return !!this.currentUserValue;

@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
+using PetsProject.Server.Query.Token;
 using System.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -29,19 +29,21 @@ namespace PetsProject.Server.Query.LoginQuery
 
             if (user == null || !user.VerifyPassword(login.Password))
             {
-                return "failed: Unautorized";
+                return "Unauthorized";
             }
             // Token creation logic
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"]);
+            var tokenId = Guid.NewGuid().ToString();
             var role = user.RoleId == 1 ? "Admin" : "Manager";
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(new Claim[]
                 {
-            new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-            new Claim(ClaimTypes.Name, user.Login),
-            new Claim(ClaimTypes.Role, role)
+                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+                    new Claim(ClaimTypes.Name, user.Login),
+                    new Claim(ClaimTypes.Role, role),
+                    new Claim(JwtRegisteredClaimNames.Jti, tokenId)
 
                 }),
                 Expires = DateTime.UtcNow.AddHours(2),
@@ -53,6 +55,21 @@ namespace PetsProject.Server.Query.LoginQuery
 
             return tokenString;
         }
+
+        [HttpPost("logout")]
+        public async Task<string> LogoutAsync(string tokenId)
+        {
+            if (!string.IsNullOrEmpty(tokenId))
+            {
+                TokenBlacklist.BlacklistToken(tokenId, DateTime.UtcNow.AddMinutes(30));
+            }
+            else
+            {
+                return "fail: token does not exist";
+            }
+            return "successful";
+        }
+
     }
     public class LoginModel
     {

@@ -8,7 +8,9 @@ using PetsProject.Server.Query.ClientQuery;
 using PetsProject.Server.Query.HotelQuery;
 using PetsProject.Server.Query.HotelSpaceQuery;
 using PetsProject.Server.Query.LoginQuery;
+using PetsProject.Server.Query.Token;
 using PetsProject.Server.Query.UsersQuery;
+using System.IdentityModel.Tokens.Jwt;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,6 +63,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
             ValidateIssuer = false,
             ValidateAudience = false
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                var tokenId = context.Principal.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+                if (TokenBlacklist.IsTokenBlacklisted(tokenId))
+                {
+                    context.Fail("Token has been invalidated");
+                }
+                return Task.CompletedTask;
+            }
         };
     });
 builder.Services.AddScoped<IUser, UserService>();
