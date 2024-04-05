@@ -49,13 +49,13 @@ public class ClientsController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutClient(AddClientDTO clientDTO)
+    public async Task<IActionResult> PutClient(int id, AddClientDTO clientDTO)
     {
-        var result = await _clientServices.PutClientAsync(clientDTO);
+        var result = await _clientServices.PutClientAsync(id, clientDTO);
 
-        if (result == null)
+        if (result == "failed: Client not exist")
         {
-            return NotFound();
+            return NotFound(result);
         }
 
         return Ok();

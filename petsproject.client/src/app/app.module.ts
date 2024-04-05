@@ -10,11 +10,18 @@ import { AnimalsComponent } from './animals/animals.component';
 import { BookingComponent } from './booking/booking.component';
 import { AuthInterceptor } from './interceptor/auth.interceptor';
 import { LoginComponent } from './login/login.component';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { AuthService } from './service/auth.service';
 import { ConfigurationService } from './services/configuration.service';
+import { HeaderComponent } from './components/header/header.component';
+import { HotelSpacesComponent } from './hotelSpaces/hotel-spaces/hotel-spaces.component';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { ViewClientModule } from './dialog/view-edit-client/view-edit-client.module';
+import { DeleteClientModule } from './dialog/delete-client/delete-client.module';
+import { MatTableModule } from '@angular/material/table';
 
 const routes: Routes = [
   { 
@@ -30,7 +37,9 @@ const routes: Routes = [
     ClientsComponent,
     AnimalsComponent,
     BookingComponent,
-    LoginComponent
+    LoginComponent,
+    HeaderComponent,
+    HotelSpacesComponent
   ],
   imports: [
     BrowserModule, 
@@ -38,7 +47,13 @@ const routes: Routes = [
     FormsModule,
     RouterModule.forRoot(routes),
     BrowserAnimationsModule,
-    MatToolbarModule
+    ViewClientModule,
+    DeleteClientModule,
+    MatToolbarModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatTableModule 
   ],
   exports: [RouterModule],
   providers: [AuthService,

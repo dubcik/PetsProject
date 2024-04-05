@@ -62,15 +62,14 @@ namespace PetsProject.Server.Query.ClientQuery
 
             return "success";
         }
-        public async Task<string> PutClientAsync(AddClientDTO addClientDTO)
+        public async Task<string> PutClientAsync(long id, AddClientDTO addClientDTO)
         {
-
             var client = await _dbContext.Clients
-                .Where(c => c.IDNP == addClientDTO.IDNP).SingleOrDefaultAsync();
+                .Where(c => c.ClientId == id).SingleOrDefaultAsync();
 
             if (client == null)
             {
-                return "failed: Client exist";
+                return "failed: Client not exist";
             }
 
             client.IDNP = addClientDTO.IDNP;

@@ -1,0 +1,60 @@
+.add-client-button {
+  text-align: right;
+  margin-bottom: 15px;
+}
+
+.clients-title {
+  margin-top: 20px;
+}
+
+.mat-elevation-z8 {
+  
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+table {
+  width: calc(100% - 2rem);
+  margin: auto;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+th.mat-header-cell, td.mat-cell {
+  text-align: center;
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.mat-header-row, .mat-row {
+  border-right: 1px solid #e0e0e0;
+  border-top: 1px solid #e0e0e0;
+}
+
+th.mat-header-cell {
+  font-weight: 600;
+}
+
+button {
+  margin-right: 8px;
+}
+
+td:last-child {
+  padding-right: 2rem;
+}
+  
+th.client-id {
+  width: 15%;
+}
+
+th.name {
+  width: 30%;
+}
+
+th.surname {
+  width: 30%;
+}
+
+th.actions {
+  width: 25%;
+}

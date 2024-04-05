@@ -6,6 +6,7 @@ import { AnimalsComponent } from '../animals/animals.component';
 import { BookingComponent } from '../booking/booking.component';
 import { LoginComponent } from '../login/login.component';
 import { AuthGuard } from '../guard/auth.guard';
+import { HotelSpacesComponent } from '../hotelSpaces/hotel-spaces/hotel-spaces.component';
 
 
 const routes: Routes = [
@@ -13,6 +14,7 @@ const routes: Routes = [
   { path: 'clients', component: ClientsComponent, canActivate: [AuthGuard] },
   { path: 'animals', component: AnimalsComponent, canActivate: [AuthGuard] },
   { path: 'booking', component: BookingComponent, canActivate: [AuthGuard] },
+  { path: 'hotelSpaces', component: HotelSpacesComponent, canActivate: [AuthGuard] },
   { path: 'login', component: LoginComponent },
   { path: '', redirectTo: '/login', pathMatch: 'full' } // Default route
 ];

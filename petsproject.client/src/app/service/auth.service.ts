@@ -4,6 +4,7 @@ import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { ConfigurationService } from '../services/configuration.service';
 import { Router } from '@angular/router';
+import { jwtDecode } from 'jwt-decode';
 
 interface LoginResult {
   token: string;
@@ -35,9 +36,12 @@ export class AuthService {
     return this.http.post<{token: string}>(`${this.config.apiUrl}/api/auth/login`, { username, password })
       .pipe(
         map(response => {
-          localStorage.setItem('currentUser', JSON.stringify({ token: response.token }));
-          this.currentUserSubject.next({ token: response.token });
-          return { token: response.token };
+          const tokenDecoded: any = jwtDecode(response.token);
+          const userWithRole = { role: tokenDecoded.role , token: response.token};
+          localStorage.setItem('currentUser', JSON.stringify(userWithRole));
+        
+          this.currentUserSubject.next(userWithRole);
+          return userWithRole;
         }),
         catchError(error => {
           const backendErrorMessage = error.error || 'Unknown error';
@@ -72,3 +76,4 @@ export class AuthService {
     return !!this.currentUserValue;
   }
 }
+

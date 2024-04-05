@@ -19,7 +19,6 @@ export class HomeComponent implements OnInit {
   public hotelSpaces: HotelSpaceDTO [] = [];
   constructor(
     private http: HttpClient,
-    private authService: AuthService,
     private readonly config: ConfigurationService,
     private router: Router ) {}
 
@@ -65,10 +64,6 @@ export class HomeComponent implements OnInit {
       (hotelspaces) => {
         this.hotelSpaces = hotelspaces;
       });
-  }
-
-  logout(): void {
-    this.authService.logout();
   }
   
 goHome(): void {

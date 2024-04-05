@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>{{isEdit ? 'Edit' : 'View'}} Client</h2>
+<div mat-dialog-content>
+  <form *ngIf="clientForm" [formGroup]="clientForm">
+    <mat-form-field appearance="fill">
+      <mat-label>IDNP</mat-label>
+      <input matInput placeholder="Enter IDNP" formControlName="idnp">
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>Surname</mat-label>
+      <input matInput placeholder="Enter Surname" formControlName="surname">
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>Name</mat-label>
+      <input matInput placeholder="Enter Name" formControlName="name">
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>Phone Number</mat-label>
+      <input matInput placeholder="Enter Phone Number" formControlName="phoneNumber">
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>Address</mat-label>
+      <input matInput placeholder="Enter Address" formControlName="address">
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>Veterinar Name</mat-label>
+      <input matInput placeholder="Veterinar Name" formControlName="veterinarName">
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>Veterinar Contact</mat-label>
+      <input matInput placeholder="Veterinar Contact" formControlName="veterinarContact">
+    </mat-form-field>
+  </form>
+</div>
+<div mat-dialog-actions>
+  <button mat-flat-button color="warn" (click)="cancel()">Cancel</button>
+  <button mat-flat-button color="primary" *ngIf="isEdit" (click)="save()">Save</button>
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+</div>

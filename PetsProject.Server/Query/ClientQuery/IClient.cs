@@ -7,7 +7,7 @@ namespace PetsProject.Server.Query.ClientQuery
         public Task<IEnumerable<ClientDTO>> GetAllClientsAsync();
         public Task<ClientDTO> GetClientByIdAsync(long id);
         public Task<string> PostClientAsync(AddClientDTO addClientDTO);
-        public Task<string> PutClientAsync(AddClientDTO addClientDTO);
+        public Task<string> PutClientAsync(long id, AddClientDTO addClientDTO);
         public Task<bool> DeleteClientAsync(long id);
     }
 }

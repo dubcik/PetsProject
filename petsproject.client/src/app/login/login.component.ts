@@ -20,6 +20,7 @@ export class LoginComponent {
     login() {
       this.authService.login(this.username, this.password).subscribe({
         next: (data) => {
+          console.log("Current user value after login: ", this.authService.currentUserValue);
           this.router.navigate(['/home']);
         },
         error: (err) => {
