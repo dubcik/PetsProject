@@ -22,6 +22,9 @@ import { MatInputModule } from '@angular/material/input';
 import { ViewClientModule } from './dialog/view-edit-client/view-edit-client.module';
 import { DeleteClientModule } from './dialog/delete-client/delete-client.module';
 import { MatTableModule } from '@angular/material/table';
+import { AddClientModule } from './dialog/add-client/add-client.module';
+import { AddAnimalModule } from './dialog/add-animal/add-animal.module';
+import { DeleteAnimalModule } from './dialog/delete-animal/delete-animal.module';
 
 const routes: Routes = [
   { 
@@ -49,6 +52,9 @@ const routes: Routes = [
     BrowserAnimationsModule,
     ViewClientModule,
     DeleteClientModule,
+    AddClientModule,
+    AddAnimalModule,
+    DeleteAnimalModule,
     MatToolbarModule,
     ReactiveFormsModule,
     MatFormFieldModule,

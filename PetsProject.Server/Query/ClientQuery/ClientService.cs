@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using PetsProject.Server.Models;
 using static PetsProject.Server.Query.AnimalQuery.AnimalService;
+using static PetsProject.Server.Query.ClientQuery.ClientService;
 
 namespace PetsProject.Server.Query.ClientQuery
 {
@@ -15,16 +16,20 @@ namespace PetsProject.Server.Query.ClientQuery
         }
         public async Task<IEnumerable<ClientDTO>> GetAllClientsAsync()
         {
-            return (await _dbContext.Clients
+            var result = (await _dbContext.Clients
+                .Include(client => client.Animals)
                 .Select(client => ClientDTO.From(client))
                 .ToListAsync())
                 .OrderBy(d => d.ClientId).ToList();
+
+            return result;
         }
         public async Task<ClientDTO> GetClientByIdAsync(long id)
         {
             var response = new ClientDTO();
             try {
                 response = await _dbContext.Clients
+                .Include(client => client.Animals)
                 .Where(Client => Client.ClientId == id)
                 .Select(Client => ClientDTO.From(Client))
                 .SingleAsync();
@@ -64,7 +69,7 @@ namespace PetsProject.Server.Query.ClientQuery
         }
         public async Task<string> PutClientAsync(long id, AddClientDTO addClientDTO)
         {
-            var client = await _dbContext.Clients
+            var client = await _dbContext.Clients.Include(client => client.Animals)
                 .Where(c => c.ClientId == id).SingleOrDefaultAsync();
 
             if (client == null)
@@ -93,10 +98,10 @@ namespace PetsProject.Server.Query.ClientQuery
             await _dbContext.SaveChangesAsync();
             return true;
         }
-        public async Task<string> UpdateClientAnimalsAsync(long clientId, AddAnimalDTO addAnimalDTO)
+        public async Task<string> UpdateClientAnimalsAsync(long clientId, IEnumerable<AddAnimalDTO> addAnimalDTOs)
         {
 
-            var client = await _dbContext.Clients
+            var client = await _dbContext.Clients.Include(client => client.Animals)
                 .Where(c => c.ClientId == clientId).SingleOrDefaultAsync();
 
             if (client == null)
@@ -104,7 +109,27 @@ namespace PetsProject.Server.Query.ClientQuery
                 return "failed: Client not exist";
             }
 
-            client.Animals = (ICollection<Animal>?)addAnimalDTO;
+            foreach (var addAnimalDTO in addAnimalDTOs)
+            {
+                if (addAnimalDTO.AnimalId == 0)
+                {
+                    var newAnimal = new Animal
+                    {
+                        Name = addAnimalDTO.Name,
+                        AnimalTypeId = addAnimalDTO.AnimalTypeId,
+                    };
+                    client.Animals.Add(newAnimal);
+                }
+                else
+                {
+                    var existingAnimal = client.Animals.FirstOrDefault(a => a.AnimalId == addAnimalDTO.AnimalId);
+                    if (existingAnimal != null)
+                    {
+                        existingAnimal.Name = addAnimalDTO.Name;
+                        existingAnimal.AnimalTypeId = addAnimalDTO.AnimalTypeId;
+                    }
+                }
+            }
 
             await _dbContext.SaveChangesAsync();
 
@@ -159,8 +184,22 @@ namespace PetsProject.Server.Query.ClientQuery
                 CreatedDate = client.CreatedDate,
                 VeterinarName = client.VeterinarName,
                 VeterinarContact = client.VeterinarContact,
-                Animals = client?.Animals as ICollection<AnimalDTO>
+                Animals = client.Animals?.Select(animal => new AnimalDTO
+                {
+                    AnimalId = animal.AnimalId,
+                    Name = animal.Name,
+                    AnimalTypeId = animal.AnimalTypeId,
+                    ClientId = animal.ClientId,
+                }).ToList()
             };
+        }
+
+        public class AddAnimalDTO
+        {
+            public long AnimalId { get; set; }
+            public string Name { get; set; }
+            public long AnimalTypeId { get; set; }
+            public long ClientId { get;}
         }
     }
 }

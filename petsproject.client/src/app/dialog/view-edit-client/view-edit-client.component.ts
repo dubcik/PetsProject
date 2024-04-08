@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, Inject, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatDialogModule } from '@angular/material/dialog';
 
@@ -33,6 +33,7 @@ export class ViewEditClientComponent implements OnInit {
 
   ngOnInit(): void {
     this.getData(this.clientId);
+    this.initializeForm();
   }
 
   getData(id: number): void {
@@ -86,7 +87,24 @@ export class ViewEditClientComponent implements OnInit {
       }
   }
 
+  validationToSave(): boolean {
+    return !this.clientForm.valid;
+  }
+  
   cancel() {
     this.dialogRef.close();
+  }
+
+  
+  initializeForm(): void {
+    this.clientForm = this.fb.group({
+      idnp: ['', [Validators.required, Validators.pattern(/^\d{13}$/)]], // IDNP should be 13 digits
+      surname: ['', [Validators.required, Validators.maxLength(50)]],
+      name: ['', [Validators.required, Validators.maxLength(50)]],
+      phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?\d{10,12}$/)]], // Phone number should be 10-12 digits, optional + at the start
+      address: ['', [Validators.required, Validators.maxLength(100)]],
+      veterinarName: ['', [Validators.maxLength(50)]],
+      veterinarContact: ['', [Validators.pattern(/^\+?\d{10,12}$/)]], // Phone number should be 10-12 digits, optional + at the start
+    });
   }
 }

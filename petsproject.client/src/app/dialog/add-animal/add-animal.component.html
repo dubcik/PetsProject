@@ -1,0 +1,26 @@
+<h2 mat-dialog-title> {{IsEdit ? 'Edit' : 'View'}} Animal</h2>
+<div mat-dialog-content>
+  <form *ngIf="animalForm" [formGroup]="animalForm">
+    <mat-form-field appearance="fill">
+      <mat-label>Client ID</mat-label>
+      <input matInput placeholder="Enter Client ID" formControlName="clientId">
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>Animal Name</mat-label>
+      <input matInput placeholder="Enter Animal name" formControlName="animalName">
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+        <mat-label>Animal Type</mat-label>
+        <mat-select formControlName="animalType">
+          <mat-option *ngFor="let type of animalTypes" [value]="type.animalTypeId">{{ type.description }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+  </form>
+</div>
+<div mat-dialog-actions>
+  <button mat-flat-button color="warn" (click)="cancel()">Cancel</button>
+  <button mat-flat-button color="primary" (disabled)="validationToSave()" (click)="save()">Save</button>
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+</div>

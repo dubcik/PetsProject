@@ -137,7 +137,7 @@ namespace PetsProject.Server.Query.AnimalQuery
 
         public class AnimalDTO
             {
-                public long AnimalId { get; private set; }
+                public long AnimalId { get; set; }
                 public string Name { get; set; }
                 public long AnimalTypeId { set; get; }
                 public long ClientId { get; set; }

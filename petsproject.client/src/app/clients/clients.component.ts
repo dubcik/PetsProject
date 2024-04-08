@@ -7,6 +7,7 @@ import { ViewEditClientComponent } from '../dialog/view-edit-client/view-edit-cl
 import { AuthService } from '../service/auth.service';
 import { DeleteClientComponent } from '../dialog/delete-client/delete-client.component';
 import { MatTableDataSource } from '@angular/material/table';
+import { AddClientComponent } from '../dialog/add-client/add-client.component';
 
 @Component({
   selector: 'app-clients',
@@ -16,7 +17,7 @@ import { MatTableDataSource } from '@angular/material/table';
 export class ClientsComponent implements OnInit {
   isAdmin: boolean = false;
   clients = new MatTableDataSource<ClientDTO>();
-  displayedColumns: string[] = ['clientId', 'name', 'surname', 'actions'];
+  displayedColumns: string[] = ['clientId', 'name', 'surname', 'phoneNumber', 'hasPet', 'actions'];
 
   constructor(
     private http: HttpClient,
@@ -36,6 +37,7 @@ export class ClientsComponent implements OnInit {
       this.clients.data = data;
     });
   }
+
   viewClient(clientId: number) {
     const dialogRef = this.dialog.open(ViewEditClientComponent, {
       width: '300px',
@@ -89,6 +91,12 @@ export class ClientsComponent implements OnInit {
   }
 
   addClient() {
-
+    const dialogRef = this.dialog.open(AddClientComponent, {
+      width: '300px'
+    });
+    dialogRef.afterClosed().subscribe(
+      result => {
+        this.reloadIfNeeded(result);
+      });
   }
 }

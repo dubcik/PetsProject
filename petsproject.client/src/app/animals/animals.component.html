@@ -1,6 +1,33 @@
-<h2>Animals</h2>
-<ul>
-  <li *ngFor="let animal of animals">
-    {{ animal.name }} - Client ID: {{ animal.clientId }}
-  </li>
-</ul>
+<h2 class="animals-title">Animals</h2>
+<div class="add-animal-button">
+  <button mat-raised-button color="primary" (click)="addAnimal()">Add Animal</button>
+</div>
+<div>
+  <table mat-table [dataSource]="animals" class="mat-elevation-z8">
+    <ng-container matColumnDef="clientId">
+      <th class="client-id" mat-header-cell *matHeaderCellDef>Client ID</th>
+      <td mat-cell *matCellDef="let element">{{ element.clientId }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="animalName">
+      <th class="animalName" mat-header-cell *matHeaderCellDef>animalName</th>
+      <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="animalType">
+      <th class="animalType" mat-header-cell *matHeaderCellDef>animalType</th>
+      <td mat-cell *matCellDef="let element">{{ element.animalTypename }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th class="actions" mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let element">
+        <button mat-button color="primary" (click)="editAnimal(element.animalId)">Edit</button>
+        <button mat-button color="warn" (click)="deleteAnimal(element.animalId)" [disabled]="!this.isAdmin">Delete</button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+</div>

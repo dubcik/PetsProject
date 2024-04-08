@@ -5,6 +5,10 @@ export interface AnimalDTO {
     clientId: number;
   }
   
+  export interface AnimalDTOWithAnimalTypeName extends AnimalDTO {
+    animalTypename: string;
+  }
+
   export interface AddAnimalDTO {
     name: string;
     animalTypeId: number;

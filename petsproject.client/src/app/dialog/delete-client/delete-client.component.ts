@@ -32,7 +32,7 @@ export class DeleteClientComponent implements OnInit {
         () => this.dialogRef.close(true),
         (error) => {
           this.error = error.message;
-          console.error("Failed to save client data", error);
+          console.error("Failed to delete client data", error);
         }
       );
 }
