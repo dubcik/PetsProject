@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PetsProject.Server.Models;
 using PetsProject.Server.Query.BookingQuery;
 using static PetsProject.Server.Query.BookingQuery.BookingService;
 
@@ -50,9 +51,9 @@ public class BookingController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutBooking(AddBookingDTO booking)
+    public async Task<IActionResult> PutBooking(long id, AddBookingDTO booking)
     {
-        var result = await _bookingServices.PutBookingAsync(booking);
+        var result = await _bookingServices.PutBookingAsync(id, booking);
 
         if (result == null)
         {

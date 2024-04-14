@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PetsProject.Server.Models;
-using static PetsProject.Server.Query.HotelSpaceQuery.HotelSpaceService;
 
 namespace PetsProject.Server.Query.HotelSpaceQuery
 {
@@ -65,12 +64,10 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
 
             return "success";
         }
-        public async Task<string> PutHotelSpaceAsync(AddHotelSpaceDTO addHotelSpaceDTO)
+        public async Task<string> PutHotelSpaceAsync(long id, AddHotelSpaceDTO addHotelSpaceDTO)
         {
             var hotelSpace = await _dbContext.HotelSpaces.SingleOrDefaultAsync(c =>
-                                        c.HotelName == addHotelSpaceDTO.HotelName
-                                        && c.SpaceName == addHotelSpaceDTO.SpaceName
-                                        && c.AnimalTypeId == addHotelSpaceDTO.AnimalTypeId);
+                                        c.HotelSpaceId == id);
             if (hotelSpace == null)
             {
                 return "failed: HotelSpace does not exist";

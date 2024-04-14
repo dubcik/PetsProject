@@ -62,13 +62,10 @@ namespace PetsProject.Server.Query.BookingQuery
 
             return "success";
         }
-        public async Task<string> PutBookingAsync(AddBookingDTO addBookingDTO)
+        public async Task<string> PutBookingAsync(long id, AddBookingDTO addBookingDTO)
         {
             var existing = await _dbContext.Booking.AnyAsync(c =>
-                                        c.BookingDate == addBookingDTO.BookingDate
-                                        && c.UserId == addBookingDTO.UserId
-                                        && c.HotelSpaceId == addBookingDTO.HotelSpaceId
-                                        && c.AnimalId == addBookingDTO.AnimalId);
+                                        c.BookingId == id);
             if (!existing)
             {
                 return "failed: booking does not exist";

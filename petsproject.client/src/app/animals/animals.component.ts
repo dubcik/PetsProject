@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { AnimalDTO, AnimalDTOWithAnimalTypeName, AnimalTypeDTO } from '../Entity/serverEntitys';
 import { HttpClient } from '@angular/common/http';
 import { ConfigurationService } from '../services/configuration.service';
@@ -7,13 +7,17 @@ import { MatDialog } from '@angular/material/dialog';
 import { AuthService } from '../service/auth.service';
 import { DeleteAnimalComponent } from '../dialog/delete-animal/delete-animal.component';
 import { AddAnimalComponent } from '../dialog/add-animal/add-animal.component';
+import { MatPaginator } from '@angular/material/paginator';
 
 @Component({
   selector: 'app-animals',
   templateUrl: './animals.component.html',
   styleUrls: ['./animals.component.css']
 })
-export class AnimalsComponent implements OnInit {
+export class AnimalsComponent implements OnInit, AfterViewInit {
+  
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+
   animals = new MatTableDataSource<AnimalDTOWithAnimalTypeName>(); 
   isAdmin: boolean = false;
   displayedColumns: string[] = ['clientId', 'animalName', 'animalType', 'actions'];
@@ -27,8 +31,19 @@ export class AnimalsComponent implements OnInit {
       this.authService.currentUserValue.role === 'Admin' ? this.isAdmin = true : this.isAdmin = false;}
 
   async ngOnInit(): Promise<void> {
+    this.animals.filterPredicate = (data: AnimalDTOWithAnimalTypeName, filter: string) => {
+      const dataStr = Object.keys(data).reduce((currentTerm: string, key: string) => {
+        return currentTerm + (data as any)[key] + '◬';
+      }, '').toLowerCase();
+      const transformedFilter = filter.trim().toLowerCase();
+      return dataStr.indexOf(transformedFilter) != -1;
+    };
     await this.loadAnimalTypes();
     this.loadAnimals();
+  }
+
+  ngAfterViewInit() {
+    this.animals.paginator = this.paginator;
   }
 
   loadAnimals() {
@@ -103,4 +118,14 @@ export class AnimalsComponent implements OnInit {
         break;
     }
   }
+
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.animals.filter = filterValue.trim().toLowerCase();
+  
+    if (this.animals.paginator) {
+      this.animals.paginator.firstPage();
+    }
+  }
+  
 }

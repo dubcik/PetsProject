@@ -57,11 +57,10 @@ namespace PetsProject.Server.Query.HotelQuery
 
             return "success";
         }
-        public async Task<string> PutHotelAsync(AddHotelDTO addHotelDTO)
+        public async Task<string> PutHotelAsync(long id, AddHotelDTO addHotelDTO)
         {
             var hotelSpace = await _dbContext.Hotel.SingleOrDefaultAsync(c =>
-                                         c.HotelName == addHotelDTO.HotelName
-                                         && c.Description == addHotelDTO.Description);
+                                         c.HotelId == id);
             if (hotelSpace == null)
             {
                 return "failed: Hotel does not exist";

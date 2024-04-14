@@ -49,9 +49,9 @@ public class HotelController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutHotelSpace(AddHotelDTO hotelSpace)
+    public async Task<IActionResult> PutHotelSpace(long id, AddHotelDTO hotelSpace)
     {
-        var response = await _hotel.PutHotelAsync(hotelSpace);
+        var response = await _hotel.PutHotelAsync(id, hotelSpace);
 
         if (response == "failed: Hotel does not exist")
         {

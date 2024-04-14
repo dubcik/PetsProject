@@ -87,6 +87,10 @@ export interface AnimalDTO {
     lastModifiedById: number;
     lastModifiedDate?: Date;
   }
+
+  export interface HotelSpaceDTOWithAnimalTypeName extends HotelSpaceDTO {
+    animalTypename: string;
+  }
   
   export interface AddHotelSpaceDTO {
     hotelName: string;

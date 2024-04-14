@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PetsProject.Server.Models;
 using PetsProject.Server.Query.HotelSpaceQuery;
 using static PetsProject.Server.Query.HotelSpaceQuery.HotelSpaceService;
 
@@ -49,9 +50,9 @@ public class HotelSpacesController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutHotelSpace(AddHotelSpaceDTO hotelSpace)
+    public async Task<IActionResult> PutHotelSpace(long id, AddHotelSpaceDTO hotelSpace)
     {
-        var response = await _hotelSpace.PutHotelSpaceAsync(hotelSpace);
+        var response = await _hotelSpace.PutHotelSpaceAsync(id, hotelSpace);
 
         if (response == "failed: HotelSpace does not exist")
         {
@@ -63,7 +64,7 @@ public class HotelSpacesController : ControllerBase
 
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteHotelSpace(int id)
+    public async Task<IActionResult> DeleteHotelSpace(long id)
     {
         bool deleted = await _hotelSpace.DeleteHotelSpaceAsync(id);
 

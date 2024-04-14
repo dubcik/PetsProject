@@ -7,7 +7,7 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
         public Task<IEnumerable<HotelSpaceDTO>> GetAllHotelSpacesAsync();
         public Task<HotelSpaceDTO> GetHotelSpaceByIdAsync(long id);
         public Task<string> PostHotelSpaceAsync(AddHotelSpaceDTO addHotelSpaceDTO);
-        public Task<string> PutHotelSpaceAsync(AddHotelSpaceDTO addHotelSpaceDTO);
+        public Task<string> PutHotelSpaceAsync(long id, AddHotelSpaceDTO addHotelSpaceDTO);
         public Task<bool> DeleteHotelSpaceAsync(long id);
     }
 }

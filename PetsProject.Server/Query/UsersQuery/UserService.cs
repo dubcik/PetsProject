@@ -62,9 +62,9 @@ namespace PetsProject.Server.Query.UsersQuery
 
             return "success";
         }
-        public async Task<string> PutUsersAsync(AddUserDTO addUserDTO)
+        public async Task<string> PutUsersAsync(long id, AddUserDTO addUserDTO)
         {
-            var user = await _dbContext.Users.FindAsync(addUserDTO.Email);
+            var user = await _dbContext.Users.FindAsync(id);
             if (user == null)
             {
                 return "failed: User does not exist";

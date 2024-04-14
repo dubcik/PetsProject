@@ -1,4 +1,4 @@
-<h2 mat-dialog-title> {{IsEdit ? 'Edit' : 'View'}} Animal</h2>
+<h2 mat-dialog-title> {{isEdit ? 'Edit' : 'View'}} Animal</h2>
 <div mat-dialog-content>
   <form *ngIf="animalForm" [formGroup]="animalForm">
     <mat-form-field appearance="fill">
@@ -7,11 +7,11 @@
     </mat-form-field>
     <mat-form-field appearance="fill">
       <mat-label>Animal Name</mat-label>
-      <input matInput placeholder="Enter Animal name" formControlName="animalName">
+      <input matInput placeholder="Enter Animal name" formControlName="animalTypename">
     </mat-form-field>
     <mat-form-field appearance="fill">
         <mat-label>Animal Type</mat-label>
-        <mat-select formControlName="animalType">
+        <mat-select formControlName="animalTypeId">
           <mat-option *ngFor="let type of animalTypes" [value]="type.animalTypeId">{{ type.description }}</mat-option>
         </mat-select>
       </mat-form-field>

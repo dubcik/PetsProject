@@ -48,9 +48,9 @@ public class UsersController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutUser(AddUserDTO user)
+    public async Task<IActionResult> PutUser(long id, AddUserDTO user)
     {
-        var response = await _userServices.PutUsersAsync(user);
+        var response = await _userServices.PutUsersAsync(id, user);
 
         if (response == "failed: User exist")
         {

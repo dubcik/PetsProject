@@ -1,1 +1,42 @@
-<p>hotel-spaces works!</p>
+<h2 class="hotel-space-title">Hotel Spaces</h2>
+<div class="toolbar">
+  <mat-form-field appearance="standard" class="search-field">
+    <mat-label>Search</mat-label>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Type to search...">
+  </mat-form-field>
+  <button mat-raised-button color="primary" class="add-space-button" (click)="addHotelSpace()">Add Hotel Space</button>
+</div>
+<div>
+  <table mat-table [dataSource]="hotelSpaces" class="mat-elevation-z8">
+    <ng-container matColumnDef="hotelName">
+        <th class="hotelName" mat-header-cell *matHeaderCellDef>Hotel Name</th>
+        <td mat-cell *matCellDef="let element">{{ element.hotelName }}</td>
+      </ng-container>
+  
+      <ng-container matColumnDef="spaceName">
+        <th class="spaceName" mat-header-cell *matHeaderCellDef>Room Name</th>
+        <td mat-cell *matCellDef="let element">{{ element.spaceName }}</td>
+      </ng-container>
+  
+      <ng-container matColumnDef="totalCapacity">
+        <th class="totalCapacity" mat-header-cell *matHeaderCellDef>Capacity</th>
+        <td mat-cell *matCellDef="let element">{{ element.totalCapacity }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="freeSpaces">
+        <th class="freeSpaces" mat-header-cell *matHeaderCellDef>Free Spaces</th>
+        <td mat-cell *matCellDef="let element">{{ element.freeSpaces }}</td>
+      </ng-container>
+  
+      <ng-container matColumnDef="actions">
+        <th class="actions" mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let element">
+          <button mat-button color="primary" (click)="editHotelSpace(element.hotelSpaceId)">Edit</button>
+          <button mat-button color="warn" (click)="deleteHotelSpace(element.hotelSpaceId)" [disabled]="!this.isAdmin">Delete</button>
+        </td>
+      </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+  <mat-paginator class="mat-elevation-z8" [pageSizeOptions]="[5, 10, 20, 50]" showFirstLastButtons></mat-paginator>
+</div>

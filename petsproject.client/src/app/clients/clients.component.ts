@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { ClientDTO } from '../Entity/serverEntitys';
 import { HttpClient } from '@angular/common/http';
 import { ConfigurationService } from '../services/configuration.service';
@@ -8,13 +8,16 @@ import { AuthService } from '../service/auth.service';
 import { DeleteClientComponent } from '../dialog/delete-client/delete-client.component';
 import { MatTableDataSource } from '@angular/material/table';
 import { AddClientComponent } from '../dialog/add-client/add-client.component';
+import { MatPaginator } from '@angular/material/paginator';
 
 @Component({
   selector: 'app-clients',
   templateUrl: './clients.component.html',
   styleUrls: ['./clients.component.css']
 })
-export class ClientsComponent implements OnInit {
+export class ClientsComponent implements OnInit, AfterViewInit {
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  
   isAdmin: boolean = false;
   clients = new MatTableDataSource<ClientDTO>();
   displayedColumns: string[] = ['clientId', 'name', 'surname', 'phoneNumber', 'hasPet', 'actions'];
@@ -30,6 +33,10 @@ export class ClientsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadClients();
+  }
+
+  ngAfterViewInit() {
+    this.clients.paginator = this.paginator;
   }
 
   loadClients() {
@@ -98,5 +105,14 @@ export class ClientsComponent implements OnInit {
       result => {
         this.reloadIfNeeded(result);
       });
+  }
+
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.clients.filter = filterValue.trim().toLowerCase();
+  
+    if (this.clients.paginator) {
+      this.clients.paginator.firstPage();
+    }
   }
 }

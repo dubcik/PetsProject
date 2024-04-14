@@ -55,10 +55,10 @@ namespace PetsProject.Server.Query.AnimalTypeQuery
 
             return "success";
         }
-        public async Task<string> PutAnimalTypeAsync(AddAnimalTypeDTO addAnimalTypeDTO)
+        public async Task<string> PutAnimalTypeAsync(long id, AddAnimalTypeDTO addAnimalTypeDTO)
         {
             var animalType = await _dbContext.AnimalTypes
-                .SingleOrDefaultAsync(c => c.Description == addAnimalTypeDTO.Description);
+                .SingleOrDefaultAsync(c => c.AnimalTypeId == id);
 
             if (animalType == null)
             {

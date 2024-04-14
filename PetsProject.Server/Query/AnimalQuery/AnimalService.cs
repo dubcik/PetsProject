@@ -76,15 +76,13 @@ namespace PetsProject.Server.Query.AnimalQuery
 
             return "success";
         }
-        public async Task<string> PutAnimalAsync(AddAnimalDTO addAnimalDTO)
+        public async Task<string> PutAnimalAsync(long animalId, AddAnimalDTO addAnimalDTO)
         {
             var Animal = await _dbContext.Animals.SingleOrDefaultAsync(c =>
-                                                c.Name == addAnimalDTO.Name
-                                                && c.AnimalTypeId == addAnimalDTO.AnimalTypeId
-                                                && c.ClientId == addAnimalDTO.ClientId);
+                                                c.AnimalId == animalId);
             if (Animal == null)
             {
-                return "failed: Animal exist";
+                return "failed: Animal not exist";
             }
             var client = await _dbContext.Clients
                 .Where(c => c.ClientId == addAnimalDTO.ClientId).SingleOrDefaultAsync();

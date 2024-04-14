@@ -7,7 +7,7 @@ namespace PetsProject.Server.Query.UsersQuery
         public Task<IEnumerable<UserDTO>> GetAllUsersAsync();
         public Task<UserDTO> GetUsersByIdAsync(long id);
         public Task<string> PostUsersAsync(AddUserDTO addUserDTO);
-        public Task<string> PutUsersAsync(AddUserDTO addUserDTO);
+        public Task<string> PutUsersAsync(long id, AddUserDTO addUserDTO);
         public Task<bool> DeleteUserAsync(long id);
     }
 }

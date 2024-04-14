@@ -25,6 +25,9 @@ import { MatTableModule } from '@angular/material/table';
 import { AddClientModule } from './dialog/add-client/add-client.module';
 import { AddAnimalModule } from './dialog/add-animal/add-animal.module';
 import { DeleteAnimalModule } from './dialog/delete-animal/delete-animal.module';
+import { AddEditHotelSpaceModule } from './dialog/add-edit-hotel-space/add-edit-hotel-space.module';
+import { DeleteHotelSpaceModule } from './dialog/delete-hotel-space/delete-hotel-space.module';
+import { MatPaginatorModule } from '@angular/material/paginator';
 
 const routes: Routes = [
   { 
@@ -55,11 +58,14 @@ const routes: Routes = [
     AddClientModule,
     AddAnimalModule,
     DeleteAnimalModule,
+    AddEditHotelSpaceModule,
+    DeleteHotelSpaceModule,
     MatToolbarModule,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
-    MatTableModule 
+    MatTableModule,
+    MatPaginatorModule 
   ],
   exports: [RouterModule],
   providers: [AuthService,

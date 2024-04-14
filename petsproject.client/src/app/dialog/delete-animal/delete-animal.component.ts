@@ -12,7 +12,6 @@ import { ConfigurationService } from 'src/app/services/configuration.service';
 export class DeleteAnimalComponent implements OnInit {
   error: string = '';
   animalId: number;
-  animalForm!: FormGroup;
   constructor(
     private dialogRef: MatDialogRef<DeleteAnimalComponent>,
     private http: HttpClient,
@@ -32,7 +31,6 @@ export class DeleteAnimalComponent implements OnInit {
         () => this.dialogRef.close(true),
         (error) => {
           this.error = error.message;
-          console.error("Failed to delete animal data", error);
         }
       );
 }

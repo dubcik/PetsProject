@@ -18,7 +18,7 @@ export class AddAnimalComponent implements OnInit {
   animalId: number | null;
   animalTypes: AnimalTypeDTO[] = [];
   animalTypeNames: { [key: number]: string } = {};
-  IsEdit: boolean;
+  isEdit: boolean;
   
   constructor( 
     private fb: FormBuilder, 
@@ -27,29 +27,33 @@ export class AddAnimalComponent implements OnInit {
     private readonly config: ConfigurationService,
     @Inject(MAT_DIALOG_DATA) public data: { animalId: number}) {
       this.animalId = data.animalId == null ? null : data.animalId;
-      this.IsEdit = this.animalId==null ? false : true;
+      this.isEdit = this.animalId==null ? false : true;
      }
 
   ngOnInit(): void {
+  this.loadAnimalTypes();
   this.loadAnimals(this.animalId);
   this.initializeForm();
-  this.loadAnimalTypes();
-  }
-  loadAnimals(animalId: number | null) {
-    if (animalId != null){
-    this.http.get<AnimalDTO>(`${this.config.apiUrl}/api/animals${animalId}`).subscribe(animal  => {
-      const animalWithTypeName: AnimalDTOWithAnimalTypeName = {
-        ...animal,
-        animalTypename: this.animalTypeNames[animal.animalTypeId] || 'Type not found'
-      };
-      this.animalData = animalWithTypeName;
-    }, error => {
-      console.error('Could not load animals:', error);
-    });}
   }
 
-  loadAnimalTypes() {
-    this.http.get<AnimalTypeDTO[]>(`${this.config.apiUrl}/api/animaltypes`).subscribe(types => {
+  loadAnimals(animalId: number | null) {
+    if (animalId != null){
+      this.http.get<AnimalDTO>(`${this.config.apiUrl}/api/animals/${animalId}`).subscribe(
+       (animal) => {
+          const animalWithTypeName: AnimalDTOWithAnimalTypeName = {
+            ...animal,
+            animalTypename: this.animalTypeNames[animal.animalTypeId] || 'Type not found'
+          };
+          this.animalData = animalWithTypeName;
+          this.fillForm(this.animalData);
+        },
+        error => {
+          console.error('Could not load animals:', error);
+        });}
+  }
+
+   loadAnimalTypes() {
+     this.http.get<AnimalTypeDTO[]>(`${this.config.apiUrl}/api/animaltypes`).subscribe(types => {
       this.animalTypes = types;
       types.forEach(
         type => this.animalTypeNames[type.animalTypeId] = type.description);
@@ -70,8 +74,8 @@ export class AddAnimalComponent implements OnInit {
   }
 
   private async updateAnimal(animal: AddAnimalDTO) {
-    const url = `${this.config.apiUrl}/api/animals`;
-    this.http.put<AddAnimalDTO>(url, animal, {}).toPromise().then(
+    const url = `${this.config.apiUrl}/api/animals/${this.animalId}`;
+    this.http.put<AddAnimalDTO>(url, animal).toPromise().then(
       () => this.dialogRef.close(true),
       (error) => {
         this.error = error.message;
@@ -82,11 +86,17 @@ export class AddAnimalComponent implements OnInit {
 
   async save() {
     if (this.animalForm.valid) {
-      const formData: AddAnimalDTO = this.animalForm.getRawValue();
+      const formData: AnimalDTOWithAnimalTypeName  = this.animalForm.getRawValue();
+      const animalDataToSend: AddAnimalDTO = {
+        name: formData.animalTypename,
+        animalTypeId: formData.animalTypeId,
+        clientId: formData.clientId
+        // Add other fields from AddAnimalDTO as necessary
+      };
       if (this.animalId != null) {
-        await this.updateAnimal(formData);
+        await this.updateAnimal(animalDataToSend);
       } else {
-        await this.saveAnimal(formData)
+        await this.saveAnimal(animalDataToSend)
       }
     } else {
       this.error = 'Form is not valid';
@@ -105,9 +115,20 @@ export class AddAnimalComponent implements OnInit {
   initializeForm(): void {
     this.animalForm = this.fb.group({
       clientId: ['', [Validators.required, Validators.pattern(/^\d+$/)]],
-      animalName: ['', [Validators.required, Validators.maxLength(50)]],
-      animalType: ['', [Validators.required]]
+      animalTypename: ['', [Validators.required, Validators.maxLength(50)]],
+      animalTypeId: ['', [Validators.required]]
     });
   }
   
+  fillForm(animal: AnimalDTOWithAnimalTypeName): void{
+    this.animalForm.setValue({
+      clientId: animal.clientId,
+      animalTypename: animal.name,
+      animalTypeId: animal.animalTypeId
+    });
+
+    if (this.isEdit) {
+      this.animalForm.get('clientId')?.disable();
+    }
+  }
 }

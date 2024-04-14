@@ -51,10 +51,10 @@ public class AnimalsController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutAnimal(AddAnimalDTO animal)
+    public async Task<IActionResult> PutAnimal(long id, AddAnimalDTO animal)
     {
-        var response = await _animalServices.PutAnimalAsync(animal);
-        if (response == "failed: Animal exist" || response == "failed: Client does does not exist" || response == "failed: AnimalType does does not exist")
+        var response = await _animalServices.PutAnimalAsync(id, animal);
+        if (response == "failed: Animal not exist" || response == "failed: Client does does not exist" || response == "failed: AnimalType does does not exist")
         {
             return BadRequest(response);
         }

@@ -49,7 +49,7 @@ public class ClientsController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutClient(int id, AddClientDTO clientDTO)
+    public async Task<IActionResult> PutClient(long id, AddClientDTO clientDTO)
     {
         var result = await _clientServices.PutClientAsync(id, clientDTO);
 

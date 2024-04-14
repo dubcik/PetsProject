@@ -1,6 +1,10 @@
 <h2 class="animals-title">Animals</h2>
-<div class="add-animal-button">
-  <button mat-raised-button color="primary" (click)="addAnimal()">Add Animal</button>
+<div class="toolbar">
+  <mat-form-field appearance="standard" class="search-field">
+    <mat-label>Search</mat-label>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Type to search...">
+  </mat-form-field>
+  <button mat-raised-button color="primary" class="add-animal-button" (click)="addAnimal()">Add Animal</button>
 </div>
 <div>
   <table mat-table [dataSource]="animals" class="mat-elevation-z8">
@@ -30,4 +34,5 @@
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
   </table>
+  <mat-paginator class="mat-elevation-z8" [pageSizeOptions]="[5, 10, 20, 50]" showFirstLastButtons></mat-paginator>
 </div>
