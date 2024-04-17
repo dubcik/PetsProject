@@ -45,7 +45,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasIndex("ClientId");
 
-                    b.ToTable("Animals");
+                    b.ToTable("Animals", (string)null);
                 });
 
             modelBuilder.Entity("PetsProject.Server.Models.AnimalType", b =>
@@ -62,7 +62,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasKey("AnimalTypeId");
 
-                    b.ToTable("AnimalTypes");
+                    b.ToTable("AnimalTypes", (string)null);
 
                     b.HasData(
                         new
@@ -98,7 +98,10 @@ namespace PetsProject.Server.Migrations
                     b.Property<long>("AnimalId")
                         .HasColumnType("bigint");
 
-                    b.Property<DateTime>("BookingDate")
+                    b.Property<DateTime>("BookingDateFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("BookingDateTo")
                         .HasColumnType("datetime2");
 
                     b.Property<long>("HotelSpaceId")
@@ -115,7 +118,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Booking");
+                    b.ToTable("Booking", (string)null);
                 });
 
             modelBuilder.Entity("PetsProject.Server.Models.Client", b =>
@@ -162,7 +165,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasKey("ClientId");
 
-                    b.ToTable("Clients");
+                    b.ToTable("Clients", (string)null);
                 });
 
             modelBuilder.Entity("PetsProject.Server.Models.Hotel", b =>
@@ -183,7 +186,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasKey("HotelId");
 
-                    b.ToTable("Hotel");
+                    b.ToTable("Hotel", (string)null);
                 });
 
             modelBuilder.Entity("PetsProject.Server.Models.HotelSpace", b =>
@@ -236,7 +239,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasIndex("LastModifiedById");
 
-                    b.ToTable("HotelSpaces");
+                    b.ToTable("HotelSpaces", (string)null);
                 });
 
             modelBuilder.Entity("PetsProject.Server.Models.User", b =>
@@ -289,7 +292,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
 
                     b.HasData(
                         new
@@ -301,10 +304,10 @@ namespace PetsProject.Server.Migrations
                             IsActive = true,
                             LastName = "Bunescu",
                             Login = "admin",
-                            Password = "VbmoBtah/rL41mKYQpZFcDgHcGFj1nUkIJgcQNIP0U2Kz9kXvPoqdQ/7fYo9J/7c8q7hM533EWuSkbIftx4yOw==",
+                            Password = "8n11luAyNPsvC0YQiwx9edlvDognOCVEjLwNhv25jq+RB+Xsw3KSKdXvd17FhdCfVRzgFIGNDsO//j++7ycqXw==",
                             PhoneNumber = "+37300000000",
                             RoleId = 1L,
-                            Salt = new byte[] { 85, 185, 168, 6, 214, 161, 254, 178, 248, 214, 98, 152, 66, 150, 69, 112, 56, 7, 112, 97, 99, 214, 117, 36, 32, 152, 28, 64, 210, 15, 209, 77 }
+                            Salt = new byte[] { 242, 125, 117, 150, 224, 50, 52, 251, 47, 11, 70, 16, 139, 12, 125, 121, 217, 111, 14, 136, 39, 56, 37, 68, 140, 188, 13, 134, 253, 185, 142, 175 }
                         });
                 });
 
@@ -326,7 +329,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasKey("RoleId");
 
-                    b.ToTable("UserRoles");
+                    b.ToTable("UserRoles", (string)null);
 
                     b.HasData(
                         new

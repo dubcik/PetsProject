@@ -32,6 +32,13 @@ export class ClientsComponent implements OnInit, AfterViewInit {
     }
 
   ngOnInit(): void {
+    this.clients.filterPredicate = (data: ClientDTO, filter: string) => {
+      const dataStr = Object.keys(data).reduce((currentTerm: string, key: string) => {
+        return currentTerm + (data as any)[key] + '◬';
+      }, '').toLowerCase();
+      const transformedFilter = filter.trim().toLowerCase();
+      return dataStr.indexOf(transformedFilter) != -1;
+    };
     this.loadClients();
   }
 

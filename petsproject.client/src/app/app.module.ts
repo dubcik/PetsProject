@@ -28,6 +28,12 @@ import { DeleteAnimalModule } from './dialog/delete-animal/delete-animal.module'
 import { AddEditHotelSpaceModule } from './dialog/add-edit-hotel-space/add-edit-hotel-space.module';
 import { DeleteHotelSpaceModule } from './dialog/delete-hotel-space/delete-hotel-space.module';
 import { MatPaginatorModule } from '@angular/material/paginator';
+import { DeleteCloseBookingModule } from './dialog/delete-close-booking/delete-close-booking.module';
+import { AddEditBookingModule } from './dialog/add-edit-booking/add-edit-booking.module';
+import { SessionExpiredDialogComponent } from './dialog/session-expired-dialog/session-expired-dialog.component';
+import { MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/material/core';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import { SessionExpiredDialogModule } from './dialog/session-expired-dialog/session-expired-dialog.module';
 
 const routes: Routes = [
   { 
@@ -60,17 +66,23 @@ const routes: Routes = [
     DeleteAnimalModule,
     AddEditHotelSpaceModule,
     DeleteHotelSpaceModule,
+    AddEditBookingModule,
+    DeleteCloseBookingModule,
+    SessionExpiredDialogModule,
     MatToolbarModule,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatTableModule,
-    MatPaginatorModule 
+    MatPaginatorModule,
+    MatCheckboxModule,
+    MatNativeDateModule 
   ],
   exports: [RouterModule],
   providers: [AuthService,
     ConfigurationService,
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
+    { provide: MAT_DATE_LOCALE, useValue: 'en-GB' }
   ],
   bootstrap: [AppComponent]
 })

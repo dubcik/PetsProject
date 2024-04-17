@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.Server.Models;
 using PetsProject.Server.Query.BookingQuery;
 using static PetsProject.Server.Query.BookingQuery.BookingService;
 
@@ -32,6 +31,15 @@ public class BookingController : ControllerBase
         {
             return NotFound();
         }
+
+        return Ok(booking);
+    }
+
+    [HttpGet("animal/{id}")]
+    [Authorize(Roles = "Manager,Admin")]
+    public async Task<ActionResult<IEnumerable<BookingDTO>>> GetBookingByAnimalIdAsync(long id)
+    {
+        var  booking = await _bookingServices.GetBookingByAnimalIdAsync(id);
 
         return Ok(booking);
     }

@@ -25,7 +25,8 @@ export interface AnimalDTO {
   }
   
   export interface AddBookingDTO {
-    bookingDate: Date;
+    bookingDateFrom: Date;
+    bookingDateTo: Date;
     userId: number;
     hotelSpaceId: number;
     animalId: number;
@@ -33,12 +34,19 @@ export interface AnimalDTO {
   
   export interface BookingDTO {
     bookingId: number;
-    bookingDate: Date;
+    bookingDateFrom: Date;
+    bookingDateTo: Date;
     userId: number;
     hotelSpaceId: number;
     animalId: number;
   }
   
+  export interface BookingDTOWithNames extends BookingDTO {
+    userName: string;
+    hotelSpaceName: string;
+    animalName: string;
+  }
+
   export interface AddClientDTO {
     idnp: string;
     surname: string;

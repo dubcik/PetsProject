@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PetsProject.Server.Models;
-using static PetsProject.Server.Query.UsersQuery.UserService;
+using static PetsProject.Server.Query.BookingQuery.BookingService;
 
 namespace PetsProject.Server.Query.BookingQuery
 {
@@ -36,10 +36,25 @@ namespace PetsProject.Server.Query.BookingQuery
             }
             return response;
         }
+
+        public async Task<IEnumerable<BookingDTO>?> GetBookingByAnimalIdAsync(long id)
+        {
+             try
+            {
+                return (await _dbContext.Booking
+                .Where(booking => booking.AnimalId == id)
+                .Select(booking => BookingDTO.From(booking))
+                .ToListAsync());
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
         public async Task<string> PostBookingAsync(AddBookingDTO addBookingDTO)
         {
             var existing = await _dbContext.Booking.AnyAsync(c =>
-                                        c.BookingDate == addBookingDTO.BookingDate
+                                        c.BookingDateFrom == addBookingDTO.BookingDateFrom
                                         && c.UserId == addBookingDTO.UserId
                                         && c.HotelSpaceId == addBookingDTO.HotelSpaceId
                                         && c.AnimalId == addBookingDTO.AnimalId);
@@ -47,10 +62,20 @@ namespace PetsProject.Server.Query.BookingQuery
             {
                 return "failed: booking exist";
             }
+            var hotelSpace = await _dbContext.HotelSpaces.Where(hc => hc.HotelSpaceId == addBookingDTO.HotelSpaceId).SingleOrDefaultAsync();
+            if (hotelSpace!.FreeSpaces == 0)
+            {
+                return "failed: hotelSpace is full booked";
+            }
+            else
+            {
+                hotelSpace.OccupiedSpaces += 1;
+            }
 
             var newBooking = new Booking
             {
-                BookingDate = addBookingDTO.BookingDate,
+                BookingDateFrom = addBookingDTO.BookingDateFrom,
+                BookingDateTo = addBookingDTO.BookingDateTo,
                 UserId = addBookingDTO.UserId,
                 HotelSpaceId = addBookingDTO.HotelSpaceId,
                 AnimalId = addBookingDTO.AnimalId,
@@ -71,15 +96,28 @@ namespace PetsProject.Server.Query.BookingQuery
                 return "failed: booking does not exist";
             }
             var booking = await _dbContext.Booking.FirstOrDefaultAsync(c =>
-                                        c.BookingDate == addBookingDTO.BookingDate
-                                        && c.UserId == addBookingDTO.UserId
-                                        && c.HotelSpaceId == addBookingDTO.HotelSpaceId
-                                        && c.AnimalId == addBookingDTO.AnimalId);
+                                        c.BookingId == id);
             if (booking == null)
             {
                 return "failed: booking not found";
             }
-            booking.BookingDate = addBookingDTO.BookingDate;
+            var hotelSpaceLast = await _dbContext.HotelSpaces.Where(hc => hc.HotelSpaceId == booking.HotelSpaceId).SingleOrDefaultAsync();
+            var hotelSpaceNew = await _dbContext.HotelSpaces.Where(hc => hc.HotelSpaceId == addBookingDTO.HotelSpaceId).SingleOrDefaultAsync();
+
+            if (hotelSpaceNew == hotelSpaceLast) 
+            { //check time
+                if (booking.BookingDateTo <= DateTime.Now)
+                {
+                    hotelSpaceLast!.OccupiedSpaces -= 1;
+                }
+            }
+            else
+            {
+                hotelSpaceLast!.OccupiedSpaces -= 1;
+                hotelSpaceNew!.OccupiedSpaces += 1;
+            }
+            booking.BookingDateFrom = addBookingDTO.BookingDateFrom;
+            booking.BookingDateTo = addBookingDTO.BookingDateTo;
             booking.UserId = addBookingDTO.UserId;
             booking.HotelSpaceId = addBookingDTO.HotelSpaceId;
             booking.AnimalId = addBookingDTO.AnimalId;
@@ -92,6 +130,9 @@ namespace PetsProject.Server.Query.BookingQuery
         {
             var booking = await _dbContext.Booking.FindAsync(id);
             if (booking == null) return false;
+            var hotelSpace = await _dbContext.HotelSpaces.Where(hc => hc.HotelSpaceId == booking.HotelSpaceId).SingleOrDefaultAsync();
+            
+                hotelSpace!.OccupiedSpaces -= 1;
 
             _dbContext.Booking.Remove(booking);
             await _dbContext.SaveChangesAsync();
@@ -99,14 +140,16 @@ namespace PetsProject.Server.Query.BookingQuery
         }
         public class AddBookingDTO
         {
-            public DateTime BookingDate { get; set; }
+            public DateTime BookingDateFrom { get; set; }
+            public DateTime BookingDateTo { get; set; }
             public long UserId { get; set; }
             public long HotelSpaceId { get; set; }
             public long AnimalId { get; set; }
 
             public static AddBookingDTO From(Booking booking) => new AddBookingDTO
             {
-                BookingDate = booking.BookingDate,
+                BookingDateFrom = booking.BookingDateFrom,
+                BookingDateTo = booking.BookingDateTo,
                 UserId = booking.UserId,
                 HotelSpaceId = booking.HotelSpaceId,
                 AnimalId = booking.BookingId
@@ -115,7 +158,8 @@ namespace PetsProject.Server.Query.BookingQuery
         public class BookingDTO
         {
             public long BookingId { get; set; }
-            public DateTime BookingDate { get; set; }
+            public DateTime BookingDateFrom { get; set; }
+            public DateTime BookingDateTo { get; set; }
             public long UserId { get; set; }
             public long HotelSpaceId { get; set; }
             public long AnimalId { get; set; }
@@ -123,7 +167,8 @@ namespace PetsProject.Server.Query.BookingQuery
             public static BookingDTO From(Booking booking) => new BookingDTO
             {
                 BookingId = booking.BookingId,
-                BookingDate = booking.BookingDate,
+                BookingDateFrom = booking.BookingDateFrom,
+                BookingDateTo = booking.BookingDateTo,
                 UserId = booking.UserId,
                 HotelSpaceId = booking.HotelSpaceId,
                 AnimalId = booking.AnimalId,

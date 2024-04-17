@@ -1,7 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PetsProject.Server.Models;
-using System.Collections.Generic;
-using System.Reflection.Emit;
 using System.Security.Cryptography;
 
 public class CustomerContext : DbContext
@@ -19,8 +17,8 @@ public class CustomerContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        byte[] salt = GenerateSalt(); // Generate a salt for the user
-        string password = "hashed-password!"; // This should be the actual password you want to hash
+        byte[] salt = GenerateSalt();
+        string password = "hashed-password!"; 
 
         // Hash the password with the generated salt
         string hashedPassword = HashPassword(password, salt);
@@ -31,7 +29,7 @@ public class CustomerContext : DbContext
             Login = "admin",
             Email = "marius.bunescu@amdaris.com",
             // IMPORTANT: Ensure to hash your password before seeding
-            Password = hashedPassword,//"0B0A3F4AE1B1013A1379FB3C2A9AEBE76E1B3320B1295C9D9BE34E0D99BFF844", // Use a real hashed password here 
+            Password = hashedPassword, 
             IsActive = true,
             FirstName = "Marius",
             LastName = "Bunescu",
@@ -43,7 +41,6 @@ public class CustomerContext : DbContext
 
         modelBuilder.Entity<User>().Property(u => u.Salt).HasColumnName("Salt");
 
-        // Seed predefined AnimalTypes
         modelBuilder.Entity<AnimalType>().HasData(AnimalType.PredefinedTypes);
 
         modelBuilder.Entity<UserRole>().HasData(UserRole.PredefinedRoles);

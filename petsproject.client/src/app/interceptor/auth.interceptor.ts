@@ -8,12 +8,15 @@ import {
 } from '@angular/common/http';
 import { Observable, catchError, throwError } from 'rxjs';
 import { AuthService } from '../service/auth.service';
+import { MatDialog } from '@angular/material/dialog';
+import { SessionExpiredDialogComponent } from '../dialog/session-expired-dialog/session-expired-dialog.component';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
   
   constructor(
-    private authService: AuthService
+    private authService: AuthService,
+    private dialog: MatDialog
     ) {}
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const currentUser = this.authService.currentUserValue;
@@ -25,7 +28,25 @@ export class AuthInterceptor implements HttpInterceptor {
       });
     }
   
-    return next.handle(request);
+    return next.handle(request).pipe(
+      catchError((error: HttpErrorResponse) => {
+        if (error instanceof HttpErrorResponse) {
+          if (error.status === 401 && !request.url.includes('/api/auth/login')) {
+            // Open the logout/login dialog if not already logging in
+            const dialogRef = this.dialog.open(SessionExpiredDialogComponent);
+            dialogRef.afterClosed().subscribe(
+              result => {
+                if (result)
+                  {
+                    this.authService.logout();
+                  }
+              })
+          }
+          return throwError(() => new Error(error.statusText));
+        }
+        return throwError(() => error);
+      })
+    );
     /*next.handle(request).pipe(
       catchError(error => {
           if (error instanceof HttpErrorResponse) {

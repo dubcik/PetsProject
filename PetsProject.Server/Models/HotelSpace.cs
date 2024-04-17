@@ -9,6 +9,8 @@ namespace PetsProject.Server.Models
         [Key]
         public long HotelSpaceId { get; set; }
 
+        [Required]
+        public long HotelId { get; set; }
 
         [ForeignKey("HotelId")]
         public Hotel Hotel { get; set; }

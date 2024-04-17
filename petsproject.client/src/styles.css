@@ -8,7 +8,7 @@ body {
     margin: 0px; 
     padding: 0px;
     font-family: Arial, sans-serif;
-    background-color: rgba(135, 230, 255, 0.8);
+    background-color: rgba(214, 241, 248, 0.8);
 }
 
 @import "~angular-calendar/css/angular-calendar.css";

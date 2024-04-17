@@ -1,5 +1,5 @@
 // hotel-spaces.component.ts
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
 import { HttpClient } from '@angular/common/http';
@@ -18,26 +18,41 @@ import { MatPaginator } from '@angular/material/paginator';
 export class HotelSpacesComponent implements OnInit, AfterViewInit {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
+  authenticatedUser: any;
 
   hotelSpaces = new MatTableDataSource<HotelSpaceDTO>(); 
   isAdmin: boolean = false;
   displayedColumns: string[] = ['hotelName', 'spaceName', 'totalCapacity', 'freeSpaces', 'actions'];
 
   constructor(
+    private changeDetectorRefs: ChangeDetectorRef,
     private http: HttpClient,
     private config: ConfigurationService,
     private dialog: MatDialog,
     private authService: AuthService
   ) { 
     this.authService.currentUserValue.role === 'Admin' ? this.isAdmin = true : this.isAdmin = false;
+    this.authenticatedUser = this.authService.getUserId();
   }
 
   async ngOnInit(): Promise<void> {
+    this.hotelSpaces.filterPredicate = (data: HotelSpaceDTO, filter: string) => {
+      const dataStr = Object.keys(data).reduce((currentTerm: string, key: string) => {
+        return currentTerm + (data as any)[key] + '◬';
+      }, '').toLowerCase();
+      const transformedFilter = filter.trim().toLowerCase();
+      return dataStr.indexOf(transformedFilter) != -1;
+    };
     this.loadHotelSpaces();
   }
 
   ngAfterViewInit() {
     this.hotelSpaces.paginator = this.paginator;
+  }
+  
+  refreshData() {
+    this.loadHotelSpaces();
+    this.changeDetectorRefs.detectChanges();
   }
 
   loadHotelSpaces() {
@@ -50,7 +65,8 @@ export class HotelSpacesComponent implements OnInit, AfterViewInit {
 
   addHotelSpace() {
       const dialogRef = this.dialog.open(AddEditHotelSpaceComponent, {
-        width: '400px'
+        width: '400px',
+        data: { userId: this.authenticatedUser}
       });
       dialogRef.afterClosed().subscribe(result => {
         if (result === 'refresh') {
@@ -62,7 +78,7 @@ export class HotelSpacesComponent implements OnInit, AfterViewInit {
   editHotelSpace(hotelSpaceId: number) { 
       const dialogRef = this.dialog.open(AddEditHotelSpaceComponent, {
         width: '400px',
-        data: { hotelSpaceId }
+        data: { hotelSpaceIds: hotelSpaceId, userId: this.authenticatedUser }
       });
       dialogRef.afterClosed().subscribe(result => {
         if (result === 'refresh') {

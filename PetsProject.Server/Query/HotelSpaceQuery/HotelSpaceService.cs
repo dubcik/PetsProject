@@ -36,6 +36,12 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
         }
         public async Task<string> PostHotelSpaceAsync(AddHotelSpaceDTO addHotelSpaceDTO)
         {
+            var hotel = await _dbContext.Hotel.Where(h => h.HotelName == addHotelSpaceDTO.HotelName).SingleAsync();
+            if (hotel == null)
+            {
+                return "failed: Hotel does not exist";
+            }
+            var user = await _dbContext.Users.Where(u => u.UserId == addHotelSpaceDTO.LastModifiedById).SingleAsync();
             var existing = await _dbContext.HotelSpaces.AnyAsync(c =>
                                         c.HotelName == addHotelSpaceDTO.HotelName
                                         && c.SpaceName == addHotelSpaceDTO.SpaceName
@@ -47,6 +53,7 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
 
             var newHotelSpace = new HotelSpace
             {
+                HotelId = hotel.HotelId,
                 HotelName = addHotelSpaceDTO.HotelName,
                 SpaceName = addHotelSpaceDTO.SpaceName,
                 TotalCapacity = addHotelSpaceDTO.TotalCapacity,
@@ -55,7 +62,10 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
                 CreatedById = addHotelSpaceDTO.CreatedById,
                 CreatedDate = addHotelSpaceDTO.CreatedDate,
                 LastModifiedById = addHotelSpaceDTO.LastModifiedById,
-                LastModifiedDate = addHotelSpaceDTO.LastModifiedDate
+                LastModifiedDate = addHotelSpaceDTO.LastModifiedDate,
+                LastModifiedBy = user,
+                CreatedBy = user,
+                //Hotel = new Hotel { HotelName = hotel.HotelName, HotelId = hotel.HotelId, Description = hotel.Description }
             };
 
             _dbContext.HotelSpaces.Add(newHotelSpace);
@@ -66,6 +76,12 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
         }
         public async Task<string> PutHotelSpaceAsync(long id, AddHotelSpaceDTO addHotelSpaceDTO)
         {
+            var hotel = await _dbContext.Hotel.Where(h => h.HotelName == addHotelSpaceDTO.HotelName).SingleAsync();
+            if (hotel == null)
+            {
+                return "failed: Hotel does not exist";
+            }
+            var user = await _dbContext.Users.Where(u => u.UserId == addHotelSpaceDTO.LastModifiedById).SingleAsync();
             var hotelSpace = await _dbContext.HotelSpaces.SingleOrDefaultAsync(c =>
                                         c.HotelSpaceId == id);
             if (hotelSpace == null)
@@ -73,14 +89,14 @@ namespace PetsProject.Server.Query.HotelSpaceQuery
                 return "failed: HotelSpace does not exist";
             }
 
+            hotelSpace.HotelId = hotel.HotelId;
             hotelSpace.HotelName = addHotelSpaceDTO.HotelName;
             hotelSpace.SpaceName = addHotelSpaceDTO.SpaceName;
             hotelSpace.TotalCapacity = addHotelSpaceDTO.TotalCapacity;
             hotelSpace.AnimalTypeId = addHotelSpaceDTO.AnimalTypeId;
-            hotelSpace.CreatedById = addHotelSpaceDTO.CreatedById;
-            hotelSpace.CreatedDate = addHotelSpaceDTO.CreatedDate;
             hotelSpace.LastModifiedById = addHotelSpaceDTO.LastModifiedById;
             hotelSpace.LastModifiedDate = addHotelSpaceDTO.LastModifiedDate;
+            hotelSpace.LastModifiedBy = user;
 
             await _dbContext.SaveChangesAsync();
 

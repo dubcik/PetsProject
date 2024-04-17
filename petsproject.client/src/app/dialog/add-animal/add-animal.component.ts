@@ -68,7 +68,7 @@ export class AddAnimalComponent implements OnInit {
         () => this.dialogRef.close(true),
         (error) => {
           this.error = error.message;
-          console.error("Failed to save new client", error);
+          console.error("Failed to save new animal", error);
         }
       );
   }
@@ -79,7 +79,7 @@ export class AddAnimalComponent implements OnInit {
       () => this.dialogRef.close(true),
       (error) => {
         this.error = error.message;
-        console.error("Failed to save new client", error);
+        console.error("Failed to update animal", error);
       }
     );
   }

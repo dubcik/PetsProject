@@ -37,7 +37,10 @@ export class AuthService {
       .pipe(
         map(response => {
           const tokenDecoded: any = jwtDecode(response.token);
-          const userWithRole = { role: tokenDecoded.role , token: response.token};
+          const userWithRole = { 
+            userId: tokenDecoded.nameid,
+            role: tokenDecoded.role , 
+            token: response.token};
           localStorage.setItem('currentUser', JSON.stringify(userWithRole));
         
           this.currentUserSubject.next(userWithRole);
@@ -68,12 +71,22 @@ export class AuthService {
           this.currentUserSubject.next(null);
           this.router.navigateByUrl('/login');
         },
-        error: (error) => console.error('Logout failed:', error)
+        error: (error) => 
+          {
+            localStorage.removeItem('currentUser');
+            this.currentUserSubject.next(null);
+          console.error('Logout failed:', error)
+            this.router.navigate(['/login']);
+        }
       });
 }
 
   isAuthenticated(): boolean {
     return !!this.currentUserValue;
+  }
+
+  getUserId(): any {
+    return this.currentUserValue.userId;
   }
 }
 

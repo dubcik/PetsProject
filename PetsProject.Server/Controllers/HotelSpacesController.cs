@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.Server.Models;
 using PetsProject.Server.Query.HotelSpaceQuery;
 using static PetsProject.Server.Query.HotelSpaceQuery.HotelSpaceService;
 
@@ -40,7 +39,7 @@ public class HotelSpacesController : ControllerBase
     public async Task<ActionResult> PostHotelSpace(AddHotelSpaceDTO hotelSpace)
     {
         var response = await _hotelSpace.PostHotelSpaceAsync(hotelSpace);
-        if (response == "failed: HotelSpace exist")
+        if (response == "failed: HotelSpace exist" || response == "failed: Hotel does not exist")
         {
             return BadRequest(response);
         }
@@ -54,7 +53,7 @@ public class HotelSpacesController : ControllerBase
     {
         var response = await _hotelSpace.PutHotelSpaceAsync(id, hotelSpace);
 
-        if (response == "failed: HotelSpace does not exist")
+        if (response == "failed: HotelSpace does not exist" || response == "failed: Hotel does not exist")
         {
             return BadRequest(response);
         }

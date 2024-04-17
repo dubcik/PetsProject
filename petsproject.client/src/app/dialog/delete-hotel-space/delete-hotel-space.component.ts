@@ -24,7 +24,6 @@ export class DeleteHotelSpaceComponent implements OnInit {
   ngOnInit(): void {}
 
   delete(): void {
-    console.log('Delete Hotel Space with id: ', this.hotelSpaceId);
       const url = `${this.config.apiUrl}/api/hotelspaces/${this.hotelSpaceId}`;
       this.http.delete<any>(url, { }).toPromise().then(
         () => this.dialogRef.close('refresh'),

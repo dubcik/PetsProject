@@ -1,7 +1,18 @@
-<h1 class="tableLabel">Pet Hotel</h1>
+<h1 class="homePage">Pet Hotel</h1>
 
+<div class="week-calendar">
+    <h2>Weekly Calendar</h2>
+    <div class="week-days">
+      <div *ngFor="let day of weekDays" class="day">
+        {{ day.display | date: 'EEEE, MMM d' }}
+        <!-- You can add more details for each day here -->
+      </div>
+    </div>
+  </div>
         <div class="tables-container">
-                    <table id="container" *ngIf="clients">
+            <div>
+                <h2>Clients added this Month</h2>
+                    <table id="container">
                         <thead>
                             <tr>
                                 <th>Client Id</th>
@@ -16,87 +27,50 @@
                                 <td>{{ client.clientId }}</td>
                                 <td>{{ client.name }}</td>
                                 <td>{{ client.surname }}</td>
-                                <td>{{ client.createdDate }}</td>
+                                <td>{{ dateFormat(client.createdDate) }}</td>
                                 <td>{{ client.address }}</td>
                             </tr>
                         </tbody>
                     </table>
-
-                    <table id="container" *ngIf="pets">
+            </div>
+            <div>
+                <h2>All Hotel Spaces</h2>
+                    <table id="container">
                         <thead>
                             <tr>
-                                <th>Name</th>
-                                <th>Client Id</th>
+                                <th>Hotel Name</th>
+                                <th>HotelSpace Name</th> 
+                                <th>Last Modified</th>
+                                <th>Occupied Spaces / Total Capacity</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr *ngFor="let pet of pets">
-                                <td>{{ pet.name }}</td>
-                                <td>{{ pet.clientId }}</td>
+                            <tr *ngFor="let hotelSpace of hotelSpaces">
+                                <td>{{ hotelSpace.hotelName }}</td>
+                                <td>{{ hotelSpace.spaceName }}</td>
+                                <td>{{ dateFormat(hotelSpace.lastModifiedDate) }}</td>
+                                <td>{{ hotelSpace.occupiedSpaces }} / {{ hotelSpace.totalCapacity }}</td>
                             </tr>
                         </tbody>
                     </table>
-
-                    <table id="container" *ngIf="petsTypes">
+            </div>
+                <div>
+                    <h2>Hotels</h2>
+                    <table id="container">
                         <thead>
                             <tr>
-                                <th>Pet Type Id</th>
-                                <th>Description</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let petsType of petsTypes">
-                                <td>{{ petsType.animalTypeId }}</td>
-                                <td>{{ petsType.description }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-        </div>
-
-        <div class="tables-container2">
-            <table id="container" *ngIf="hotelSpaces">
-                <thead>
-                    <tr>
-                        <th>Hotel Name</th>
-                        <th>HotelSpace Id</th>
-                        <th>HotelSpace Name</th>            
-                        <th>Pet Type Id</th>
-                        <th>Last Modified</th>
-                        <th>Total Capacity</th>
-                        <th>Occupied Spaces</th>
-                        <th>Free Spaces</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let hotelSpace of hotelSpaces">
-                        <td>{{ hotelSpace.hotelName }}</td>
-                        <td>{{ hotelSpace.hotelSpaceId }}</td>
-                        <td>{{ hotelSpace.spaceName }}</td>
-                        <td>{{ hotelSpace.animalTypeId }}</td>
-                        <td>{{ hotelSpace.lastModifiedDate }}</td>
-                        <td>{{ hotelSpace.totalCapacity }}</td>
-                        <td>{{ hotelSpace.occupiedSpaces }}</td>
-                        <td>{{ hotelSpace.freeSpaces }}</td>
-                    </tr>
-                </tbody>
-            </table>
-                    <table id="container" *ngIf="hotels">
-                        <thead>
-                            <tr>
-                                <th>Hotel Id</th>
                                 <th>Hotel Name</th>
                                 <th>Description</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr *ngFor="let hotel of hotels">
-                                <td>{{ hotel.hotelId }}</td>
                                 <td>{{ hotel.hotelName }}</td>
                                 <td>{{ hotel.description }}</td>
                             </tr>
                         </tbody>
                     </table>
-                    
+                </div>
         </div>
 
         

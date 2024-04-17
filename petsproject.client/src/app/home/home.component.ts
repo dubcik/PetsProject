@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { AuthService } from '../service/auth.service';
 import { ConfigurationService } from '../services/configuration.service';
 import { AnimalDTO, AnimalTypeDTO, ClientDTO, HotelDTO, HotelSpaceDTO } from '../Entity/serverEntitys';
 import { Router } from '@angular/router';
+import dateFormat, { masks } from "dateformat";
 
 
 @Component({
@@ -17,6 +17,9 @@ export class HomeComponent implements OnInit {
   public petsTypes: AnimalTypeDTO [] = [];
   public hotels: HotelDTO [] = [];
   public hotelSpaces: HotelSpaceDTO [] = [];
+  
+  weekDays: { date: Date; display: string }[] = [];
+
   constructor(
     private http: HttpClient,
     private readonly config: ConfigurationService,
@@ -25,30 +28,20 @@ export class HomeComponent implements OnInit {
 
   ngOnInit() {
     this.getClients();
-    this.getPets();
-    this.getPetTypes();
     this.getHotels();
     this.getHotelSpaces();
+    this.loadWeek(new Date());
   }
 
   getClients() {
     this.http.get<ClientDTO[]>(this.config.apiUrl+'/api/clients').subscribe(
       (result) => {
-        this.clients = result;
-      });
-  }
-
-  getPets() {
-    this.http.get<AnimalDTO[]>(this.config.apiUrl+'/api/animals').subscribe(
-      (pets) => {
-        this.pets = pets;
-      });
-  }
-
-  getPetTypes() {
-    this.http.get<AnimalTypeDTO[]>(this.config.apiUrl+'/api/animaltypes').subscribe(
-      (petsTypes) => {
-        this.petsTypes = petsTypes;
+        this.clients = result.filter( c =>
+          {
+            var date = new Date();
+            return new Date(c.createdDate) >= new Date(date.getFullYear(), date.getMonth(), 1);
+          }
+        );
       });
   }
 
@@ -66,9 +59,43 @@ export class HomeComponent implements OnInit {
       });
   }
   
-goHome(): void {
-  this.router.navigate(['/home']);
-}
-  title = 'petsproject.client';
+  goHome(): void {
+    this.router.navigate(['/home']);
+  }
+    title = 'petsproject.client';
 
+  
+  dateFormat(data: Date|undefined): string
+  {
+    return dateFormat(data);
+  }
+
+  loadWeek(date: Date) {
+ //   const start = startOfWeek(date, { weekStartsOn: 1 }); // Consider Monday as the first day of the week
+
+    this.weekDays = [];
+    for (let i = 0; i < 7; i++) {
+   //   const date = addDays(start, i);
+      this.weekDays.push({ date: date, display: date.toLocaleDateString() });
+    }
+  }
+
+  getWeekDays() {
+    const currentDate = new Date();
+    const week = [];
+  
+    // Starting from Sunday
+    const startOfWeek = currentDate.getDate() - currentDate.getDay();
+    
+    for (let i = 0; i < 7; i++) {
+      let day = new Date(currentDate.setDate(startOfWeek + i));
+      week.push({
+        date: day,
+        display: day.toDateString() // You can format this as you need
+      });
+    }
+  
+    return week;
+  }
+  
 }

@@ -1,0 +1,87 @@
+.booking-title {
+  margin-top: 20px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.search-field {
+  width: auto; 
+  margin-right: 20px;
+}
+
+.add-booking-button {
+  min-width: 100px;
+  white-space: nowrap;
+}
+
+.checkbox {
+  width: auto; 
+  margin-right: 20px;
+}
+
+.mat-elevation-z8 {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+table {
+    width: calc(100% - 2rem);
+    margin: auto;
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+  
+  th.mat-header-cell, td.mat-cell {
+    text-align: center;
+    padding: 16px;
+    border-bottom: 1px solid #fff6c4;
+  }
+  
+  .mat-header-row, .mat-row {
+    border-right: 1px solid #e0e0e0;
+    border-top: 1px solid #e0e0e0;
+  }
+  
+  th.mat-header-cell {
+    font-weight: 600;
+  }
+  
+  button {
+    margin-right: 8px;
+  }
+  
+  td:last-child {
+    padding-right: 2rem;
+  }
+    
+  th.booking-id {
+    width: 10%;
+  }
+  
+  th.bookingDateFrom {
+    width: 10%;
+  }
+
+  th.bookingDateTo {
+    width: 10%;
+  }
+  
+  th.userName {
+    width: 15%;
+  }
+  th.hotelSpaceName {
+    width: 15%;
+  }
+  th.animalName {
+    width: 15%;
+  }
+  
+  
+  th.actions {
+    width: 25%;
+  }
+  

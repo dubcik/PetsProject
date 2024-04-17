@@ -6,6 +6,7 @@ namespace PetsProject.Server.Query.BookingQuery
     {
         public Task<IEnumerable<BookingDTO>> GetAllBookingsAsync();
         public Task<BookingDTO> GetBookingByIdAsync(long id);
+        public Task<IEnumerable<BookingDTO>?> GetBookingByAnimalIdAsync(long id);
         public Task<string> PostBookingAsync(AddBookingDTO addBookingDTO);
         public Task<string> PutBookingAsync(long id, AddBookingDTO addBookingDTO);
         public Task<bool> DeleteBookingAsync(long id);

@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>{{isEdit ? 'Edit' : 'Add'}} Booking</h2>
+<div mat-dialog-content>
+  <form *ngIf="bookingForm" [formGroup]="bookingForm">
+    <mat-form-field appearance="fill">
+      <mat-label>BookingId</mat-label>
+      <input matInput placeholder="Enter Booking Id" formControlName="bookingId">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+        <mat-label>Date From</mat-label>
+        <input matInput [min]="minDate" [matDatepicker]="pickerFrom" placeholder="Select Date" formControlName="bookingDateFrom">
+        <mat-datepicker-toggle matSuffix [for]="pickerFrom"></mat-datepicker-toggle>
+        <mat-datepicker #pickerFrom></mat-datepicker>
+    </mat-form-field>
+    <input type="time" matInput formControlName="bookingTimeFrom" placeholder="Time">
+
+    <mat-form-field appearance="fill">
+        <mat-label>Date To</mat-label>
+        <input matInput [min]="minToDate" [matDatepicker]="pickerTo" placeholder="Select Date" formControlName="bookingDateTo">
+        <mat-datepicker-toggle matSuffix [for]="pickerTo"></mat-datepicker-toggle>
+        <mat-datepicker #pickerTo></mat-datepicker>
+    </mat-form-field>
+    <input type="time" min="minToTime" matInput formControlName="bookingTimeTo" placeholder="Time">
+    <small>correct start time {{minToTime}}</small>
+
+    <mat-form-field appearance="fill">
+        <mat-label>User Name</mat-label>
+        <mat-select formControlName="userId">
+          <mat-option *ngFor="let user of users" [value]="user.userId">{{ user.lastName + " " + user.firstName }}</mat-option>
+        </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+        <mat-label>Hotel Room Name</mat-label>
+        <mat-select formControlName="hotelSpaceId">
+          <mat-option *ngFor="let hotelSpace of hotelSpaces" [value]="hotelSpace.hotelSpaceId">{{ hotelSpace.spaceName }}</mat-option>
+        </mat-select>
+    </mat-form-field>
+    
+    <mat-form-field appearance="fill">
+        <mat-label>Pet Name</mat-label>
+        <mat-select formControlName="animalId">
+          <mat-option *ngFor="let animal of animals" [value]="animal.animalId">{{ animal.name }}</mat-option>
+        </mat-select>
+    </mat-form-field>
+  </form>
+</div>
+<div mat-dialog-actions>
+  <button mat-flat-button color="warn" (click)="cancel()">Cancel</button>
+  <button mat-flat-button color="primary" (disabled)="validationToSave()" (click)="save()">Save</button>
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+</div>

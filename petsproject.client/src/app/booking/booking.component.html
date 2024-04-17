@@ -1,1 +1,55 @@
-<p>booking works!</p>
+<h2 class="booking-title">Booking</h2>
+<div class="toolbar">
+  <mat-checkbox class="checkbox" [(ngModel)]="history" (change)="loadBookings(history)">Show Past Bookings</mat-checkbox>
+  <mat-form-field appearance="standard" class="search-field">
+    <mat-label>Search</mat-label>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Type to search...">
+  </mat-form-field>
+  <button mat-raised-button color="primary" class="add-booking-button" (click)="addBooking()">Add Booking</button>
+</div>
+<div class="table-container">
+    <table mat-table [dataSource]="bookings" class="mat-elevation-z8">
+      <ng-container matColumnDef="bookingId">
+        <th class="booking-id" mat-header-cell *matHeaderCellDef>Booking ID</th>
+        <td mat-cell *matCellDef="let booking">{{ booking.bookingId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="bookingDateFrom">
+        <th class="bookingDateFrom" mat-header-cell *matHeaderCellDef>From</th>
+        <td mat-cell *matCellDef="let booking">{{ dateFormat(booking.bookingDateFrom) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="bookingDateTo">
+        <th class="bookingDateTo" mat-header-cell *matHeaderCellDef>To</th>
+        <td mat-cell *matCellDef="let booking">{{ dateFormat(booking.bookingDateTo) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="userName">
+        <th class="userName" mat-header-cell *matHeaderCellDef>User name</th>
+        <td mat-cell *matCellDef="let booking">{{ booking.userName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="hotelSpaceName">
+        <th class="hotelSpaceName" mat-header-cell *matHeaderCellDef>Hotel Room Name</th>
+        <td mat-cell *matCellDef="let booking">{{ booking.hotelSpaceName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="animalName">
+        <th class="animalName" mat-header-cell *matHeaderCellDef>Pet Name</th>
+        <td mat-cell *matCellDef="let booking">{{ booking.animalName }}</td>
+      </ng-container>
+  
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let booking">
+          <button mat-button color="primary" (click)="editBooking(booking.bookingId)">Edit</button>
+          <button mat-button color="primary" (click)="deleteBooking(booking,true)">Close</button>
+          <button mat-button color="warn" (click)="deleteBooking(booking,false)" [disabled]="!isAdmin">Delete</button>
+        </td>
+      </ng-container>
+  
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+    <mat-paginator class="mat-elevation-z8" [pageSizeOptions]="[5, 10, 20, 50]" showFirstLastButtons></mat-paginator>
+</div>
