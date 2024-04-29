@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PetsProject.Server.Models;
-using static PetsProject.Server.Query.BookingQuery.BookingService;
 
 namespace PetsProject.Server.Query.BookingQuery
 {
@@ -140,8 +139,8 @@ namespace PetsProject.Server.Query.BookingQuery
         }
         public class AddBookingDTO
         {
-            public DateTime BookingDateFrom { get; set; }
-            public DateTime BookingDateTo { get; set; }
+            public DateTimeOffset BookingDateFrom { get; set; }
+            public DateTimeOffset BookingDateTo { get; set; }
             public long UserId { get; set; }
             public long HotelSpaceId { get; set; }
             public long AnimalId { get; set; }
@@ -158,8 +157,8 @@ namespace PetsProject.Server.Query.BookingQuery
         public class BookingDTO
         {
             public long BookingId { get; set; }
-            public DateTime BookingDateFrom { get; set; }
-            public DateTime BookingDateTo { get; set; }
+            public DateTimeOffset BookingDateFrom { get; set; }
+            public DateTimeOffset BookingDateTo { get; set; }
             public long UserId { get; set; }
             public long HotelSpaceId { get; set; }
             public long AnimalId { get; set; }

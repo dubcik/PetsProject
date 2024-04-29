@@ -1,14 +1,18 @@
 <h1 class="homePage">Pet Hotel</h1>
 
-<div class="week-calendar">
-    <h2>Weekly Calendar</h2>
-    <div class="week-days">
-      <div *ngFor="let day of weekDays" class="day">
-        {{ day.display | date: 'EEEE, MMM d' }}
-        <!-- You can add more details for each day here -->
-      </div>
+<div class="month-calendar">
+    <h2>Monthly Calendar</h2>
+    <div class="month-days">
+        <div *ngFor="let day of monthDays" class="day">
+            {{ day.date | date: 'd' }}
+
+            <div *ngFor="let booking of day.bookings">
+                <span>{{ booking.animalName }} in room </span>
+                <span>{{ booking.hotelSpaceName }}</span>
+            </div>
+        </div>
     </div>
-  </div>
+</div>
         <div class="tables-container">
             <div>
                 <h2>Clients added this Month</h2>

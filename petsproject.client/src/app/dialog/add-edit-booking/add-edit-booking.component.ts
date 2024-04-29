@@ -173,18 +173,23 @@ export class AddEditBookingComponent implements OnInit {
   async save() {
     const formValues = this.bookingForm.value;
     const formData: BookingDTOWithNames  = this.bookingForm.getRawValue();
+    const timeFrom = formValues.bookingTimeFrom;
+    const timeTo = formValues.bookingTimeTo;
+
     let anymal = this.animals.filter(a => a.animalId == formData.animalId);
       let hotelSpace = this.hotelSpaces.filter(h => h.hotelSpaceId == formData.hotelSpaceId)
       let anymalTypeName = this.animalTypes.filter(t => t.animalTypeId == hotelSpace[0].animalTypeId)
       if (formData != null && anymal[0].animalTypeId != hotelSpace[0].animalTypeId) {
         this.error = 'The Room is only for ' + anymalTypeName[0].description + '\'s';
+      } else if (timeFrom > timeTo) {
+        this.error = 'The time To is incorrect';
       } else if (this.bookingForm.valid) {
-        const formattedBookingDateFrom = moment(formValues.bookingDateFrom).format('YYYY-MM-DD') + 'T' + formValues.bookingTimeFrom + ':00'+'Z'; 
-        const formattedBookingDateTo = moment(formValues.bookingDateTo).format('YYYY-MM-DD') + 'T' + formValues.bookingTimeTo + ':00'+'Z'; 
+        const formattedBookingDateFrom = moment(formValues.bookingDateFrom).format('YYYY-MM-DD') + 'T' + formValues.bookingTimeFrom + moment(formValues.bookingDateFrom).format('ZZ'); 
+        const formattedBookingDateTo = moment(formValues.bookingDateTo).format('YYYY-MM-DD') + 'T' + formValues.bookingTimeTo + moment(formValues.bookingDateTo).format('ZZ');; 
 
         const bookingDataToSend: AddBookingDTO = {
-            bookingDateFrom: new Date(formattedBookingDateFrom),
-            bookingDateTo: new Date(formattedBookingDateTo),
+            bookingDateFrom: moment(formattedBookingDateFrom).toDate(),
+            bookingDateTo: moment(formattedBookingDateTo).toDate(),
             userId: formData.userId,
             hotelSpaceId: formData.hotelSpaceId,
             animalId: formData.animalId

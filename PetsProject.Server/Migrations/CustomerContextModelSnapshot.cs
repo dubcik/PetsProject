@@ -45,7 +45,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasIndex("ClientId");
 
-                    b.ToTable("Animals", (string)null);
+                    b.ToTable("Animals");
                 });
 
             modelBuilder.Entity("PetsProject.Server.Models.AnimalType", b =>
@@ -62,7 +62,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasKey("AnimalTypeId");
 
-                    b.ToTable("AnimalTypes", (string)null);
+                    b.ToTable("AnimalTypes");
 
                     b.HasData(
                         new
@@ -98,11 +98,11 @@ namespace PetsProject.Server.Migrations
                     b.Property<long>("AnimalId")
                         .HasColumnType("bigint");
 
-                    b.Property<DateTime>("BookingDateFrom")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset>("BookingDateFrom")
+                        .HasColumnType("datetimeoffset");
 
-                    b.Property<DateTime>("BookingDateTo")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset>("BookingDateTo")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<long>("HotelSpaceId")
                         .HasColumnType("bigint");
@@ -118,7 +118,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Booking", (string)null);
+                    b.ToTable("Booking");
                 });
 
             modelBuilder.Entity("PetsProject.Server.Models.Client", b =>
@@ -165,7 +165,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasKey("ClientId");
 
-                    b.ToTable("Clients", (string)null);
+                    b.ToTable("Clients");
                 });
 
             modelBuilder.Entity("PetsProject.Server.Models.Hotel", b =>
@@ -186,7 +186,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasKey("HotelId");
 
-                    b.ToTable("Hotel", (string)null);
+                    b.ToTable("Hotel");
                 });
 
             modelBuilder.Entity("PetsProject.Server.Models.HotelSpace", b =>
@@ -239,7 +239,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasIndex("LastModifiedById");
 
-                    b.ToTable("HotelSpaces", (string)null);
+                    b.ToTable("HotelSpaces");
                 });
 
             modelBuilder.Entity("PetsProject.Server.Models.User", b =>
@@ -292,7 +292,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
 
                     b.HasData(
                         new
@@ -304,10 +304,10 @@ namespace PetsProject.Server.Migrations
                             IsActive = true,
                             LastName = "Bunescu",
                             Login = "admin",
-                            Password = "8n11luAyNPsvC0YQiwx9edlvDognOCVEjLwNhv25jq+RB+Xsw3KSKdXvd17FhdCfVRzgFIGNDsO//j++7ycqXw==",
+                            Password = "Wi0Keu/tmKzLXYegpj+NFnRR4TWdMnSWtdjiuFgMv5k9DXVekXxvDjfLzoH7xCQdnjRTMZOFgkeZIbFoX9X30Q==",
                             PhoneNumber = "+37300000000",
                             RoleId = 1L,
-                            Salt = new byte[] { 242, 125, 117, 150, 224, 50, 52, 251, 47, 11, 70, 16, 139, 12, 125, 121, 217, 111, 14, 136, 39, 56, 37, 68, 140, 188, 13, 134, 253, 185, 142, 175 }
+                            Salt = new byte[] { 90, 45, 10, 122, 239, 237, 152, 172, 203, 93, 135, 160, 166, 63, 141, 22, 116, 81, 225, 53, 157, 50, 116, 150, 181, 216, 226, 184, 88, 12, 191, 153 }
                         });
                 });
 
@@ -329,7 +329,7 @@ namespace PetsProject.Server.Migrations
 
                     b.HasKey("RoleId");
 
-                    b.ToTable("UserRoles", (string)null);
+                    b.ToTable("UserRoles");
 
                     b.HasData(
                         new

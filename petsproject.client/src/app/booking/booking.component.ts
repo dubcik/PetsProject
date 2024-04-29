@@ -44,10 +44,14 @@ export class BookingComponent implements OnInit, AfterViewInit {
   }
   
   async initializeData(): Promise<void> {
-    await this.loadAnimals();
-    await this.loadUsers();
-    await this.loadHotelSpaces();
-    await this.loadBookings(); // Pass the current state of `history` to loadBookings
+    
+   await Promise.all([
+    this.loadAnimals(),
+    this.loadUsers(),
+    this.loadHotelSpaces()
+  ]);
+
+    await this.loadBookings();
   }
 
   ngAfterViewInit() {
@@ -70,8 +74,8 @@ export class BookingComponent implements OnInit, AfterViewInit {
           userName: this.userNames[booking.userId] || 'User not found',
           hotelSpaceName: this.hotelSpaceNames[booking.hotelSpaceId] || 'Room not found',
           animalName: this.animalNames[booking.animalId] || 'Animal not found',
-          bookingDateFrom: new Date(booking.bookingDateFrom),
-          bookingDateTo: new Date(booking.bookingDateTo),
+          bookingDateFrom: booking.bookingDateFrom,
+          bookingDateTo: booking.bookingDateTo,
         }));
     this.bookings.data = bookingWithNames;
     this.bookings.paginator = this.paginator;
