@@ -34,6 +34,7 @@ import { SessionExpiredDialogComponent } from './dialog/session-expired-dialog/s
 import { MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/material/core';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import { SessionExpiredDialogModule } from './dialog/session-expired-dialog/session-expired-dialog.module';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 const routes: Routes = [
   { 
@@ -76,7 +77,8 @@ const routes: Routes = [
     MatTableModule,
     MatPaginatorModule,
     MatCheckboxModule,
-    MatNativeDateModule 
+    MatNativeDateModule,
+    MatTooltipModule
   ],
   exports: [RouterModule],
   providers: [AuthService,

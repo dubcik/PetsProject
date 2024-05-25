@@ -1,18 +1,27 @@
 <h1 class="homePage">Pet Hotel</h1>
 
-<div class="month-calendar">
+<div class="calendar-container">
     <h2>Monthly Calendar</h2>
-    <div class="month-days">
-        <div *ngFor="let day of monthDays" class="day">
-            {{ day.date | date: 'd' }}
-
-            <div *ngFor="let booking of day.bookings">
-                <span>{{ booking.animalName }} in room </span>
-                <span>{{ booking.hotelSpaceName }}</span>
-            </div>
-        </div>
+    <div class="calendar-header">
+      <div class="calendar-controls">
+        <button (click)="previousMonth()">&#8249;</button>
+        <span>{{ currentMonth | date: 'MMMM yyyy' }}</span>
+        <button (click)="nextMonth()">&#8250;</button>
+      </div>
     </div>
-</div>
+    <div class="calendar-grid">
+      <div class="calendar-day-header" *ngFor="let day of dayNames">{{ day }}</div>
+      <div *ngFor="let day of monthDays" class="calendar-day">
+        <div class="calendar-date">{{ day.date | date: 'd' }}</div>
+        <div *ngFor="let booking of day.bookings">
+            <span class="calendar-booking" [style.width]="calculateSpanWidth(booking)"  
+            [matTooltip]="getTooltipText(booking)">
+              {{ booking.animalName }}
+            </span>
+          </div>
+      </div>
+    </div>
+  </div>
         <div class="tables-container">
             <div>
                 <h2>Clients added this Month</h2>

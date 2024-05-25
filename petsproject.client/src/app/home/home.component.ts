@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { ConfigurationService } from '../services/configuration.service';
 import { AnimalDTO, AnimalTypeDTO, BookingDTO, BookingDTOWithNames, ClientDTO, HotelDTO, HotelSpaceDTO, UserDTO } from '../Entity/serverEntitys';
 import { Router } from '@angular/router';
-import dateFormat, { masks } from "dateformat";
+import dateFormat from "dateformat";
 
 
 @Component({
@@ -21,10 +21,13 @@ export class HomeComponent implements OnInit {
   animals: AnimalDTO[] = [];
   users: UserDTO[] = [];
 
-  monthDays: { date: Date; bookings: BookingDTOWithNames[]; spanStart?: BookingDTOWithNames; spanEnd?: boolean }[] = [];
+  monthDays: { date?: Date; bookings: BookingDTOWithNames[]; spanStart?: BookingDTOWithNames; spanEnd?: boolean }[] = [];
   animalNames: { [key: number]: string } = {};
   hotelSpaceNames: { [key: number]: string } = {};
   userNames: { [key: number]: string } = {};
+
+  currentMonth: Date = new Date();
+  dayNames: string[] = [ 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   constructor(
     private http: HttpClient,
@@ -35,7 +38,6 @@ export class HomeComponent implements OnInit {
   async ngOnInit() {
     this.getClients();
     this.getHotels();
-   // this.getHotelSpaces();
 
    await Promise.all([
     this.loadAnimals(),
@@ -44,7 +46,17 @@ export class HomeComponent implements OnInit {
   ]);
   
     await this.loadBookings();
-    this.loadMonth(new Date());
+    this.loadMonth(this.currentMonth);
+  }
+
+  previousMonth() {
+    this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() - 1, 1);
+    this.loadMonth(this.currentMonth);
+  }
+
+  nextMonth() {
+    this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() + 1, 1);
+    this.loadMonth(this.currentMonth);
   }
 
   getClients() {
@@ -54,8 +66,7 @@ export class HomeComponent implements OnInit {
       startOfMonth.setHours(0, 0, 0, 0);  // Reset time to the very start of the day
   
       this.clients = clients.filter(client => 
-        new Date(client.createdDate) >= startOfMonth
-      );
+        new Date(client.createdDate) >= startOfMonth);
     });
     /*this.http.get<ClientDTO[]>(this.config.apiUrl+'/api/clients').subscribe(
       (result) => {
@@ -85,8 +96,6 @@ export class HomeComponent implements OnInit {
   goHome(): void {
     this.router.navigate(['/home']);
   }
-    title = 'petsproject.client';
-
   
   dateFormat(data: Date|undefined): string
   {
@@ -96,35 +105,45 @@ export class HomeComponent implements OnInit {
   loadMonth(date: Date) {
     const startOfMonth = new Date(date.getFullYear(), date.getMonth(), 1);
     const endOfMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0);
-  
+    const daysInMonth = endOfMonth.getDate();
+    const startDayOfWeek = startOfMonth.getDay()-1;
+
     this.monthDays = [];
-  
-    for (let day = new Date(startOfMonth); day <= endOfMonth; day.setDate(day.getDate() + 1)) {
-      this.monthDays.push({ date: new Date(day), bookings: [] });
+
+    // Fill in the days from the previous month
+    for (let i = 0; i < startDayOfWeek; i++) {
+      this.monthDays.push({ date: null as unknown as Date, bookings: [] });
     }
-  
+
+    // Fill in the days for the current month
+    for (let day = 1; day <= daysInMonth; day++) {
+      this.monthDays.push({ date: new Date(date.getFullYear(), date.getMonth(), day), bookings: [] });
+    }
+
     // Add bookings to days
     this.bookings.forEach(booking => {
-      const bookingStart = new Date(booking.bookingDateFrom);
-      const bookingEnd = new Date(booking.bookingDateTo);
+      //const bookingStart = new Date(booking.bookingDateFrom);
+      //const bookingEnd = new Date(booking.bookingDateTo);
+      const bookingStart = this.stripTime(new Date(booking.bookingDateFrom));
+      const bookingEnd = this.stripTime(new Date(booking.bookingDateTo));
       const bookingStartWithinMonth = bookingStart >= startOfMonth && bookingStart <= endOfMonth;
       const bookingEndWithinMonth = bookingEnd >= startOfMonth && bookingEnd <= endOfMonth;
-  
+
       if (bookingStartWithinMonth || bookingEndWithinMonth) {
-        // Assign the booking to each day it covers in the month
         this.monthDays.forEach(monthDay => {
-          if (bookingStart <= monthDay.date && monthDay.date <= bookingEnd) {
-            monthDay.bookings.push(booking);
           
+          if (monthDay.date && bookingStart <= monthDay.date && monthDay.date <= bookingEnd) {
+            monthDay.bookings.push(booking);
+
             // Convert both dates to strings for a proper comparison
             const monthDayString = monthDay.date.toISOString().split('T')[0];
             const bookingStartDateString = bookingStart.toISOString().split('T')[0];
             const bookingEndDateString = bookingEnd.toISOString().split('T')[0];
-          
+
             if (monthDayString === bookingStartDateString) {
               monthDay.spanStart = booking;
             }
-          
+
             if (monthDayString === bookingEndDateString) {
               monthDay.spanEnd = true;
             }
@@ -134,16 +153,34 @@ export class HomeComponent implements OnInit {
     });
   }
 
+  private stripTime(date: Date): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
   calculateSpanWidth(booking: BookingDTOWithNames): string {
   const start = new Date(booking.bookingDateFrom).getTime();
   const end = new Date(booking.bookingDateTo).getTime();
   const spanDays = (end - start) / (1000 * 3600 * 24) + 1; // Plus one to include the end day
-  const spanWidth = spanDays * 100; // Adjust the width (100px here) as per your calendar's cell width
+  const spanWidth = spanDays * 14.2857; // Adjust the width (100px here) as per your calendar's cell width
   return `${spanWidth}px`;
+}
+
+getTooltipText(booking: BookingDTOWithNames) : string {
+  const formatDate = (date: Date): string => {
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Months are zero-based
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  };
+
+  const bookingStartFormatted = formatDate(new Date(booking.bookingDateFrom));
+  const bookingEndFormatted = formatDate(new Date(booking.bookingDateTo));
+
+  return `${booking.animalName}\n${bookingStartFormatted} - ${bookingEndFormatted}\n${booking.hotelSpaceName}`;
 }
   
 
-  getBookingsForDay(date: Date): BookingDTOWithNames[] {
+  /*getBookingsForDay(date: Date): BookingDTOWithNames[] {
     const dateString = date.toISOString().split('T')[0];
   
     return this.bookings.filter(booking => {
@@ -151,7 +188,7 @@ export class HomeComponent implements OnInit {
       const bookingDateTo = new Date(booking.bookingDateTo).toISOString().split('T')[0];
       return bookingDateFrom === dateString || bookingDateTo === dateString;
     });
-  }
+  }*/
   async loadBookings(history: boolean = false) {
     await this.http.get<BookingDTO[]>(`${this.config.apiUrl}/api/booking`).subscribe(
       bookings => {
@@ -163,10 +200,9 @@ export class HomeComponent implements OnInit {
           const bookingDateTo = new Date(b.bookingDateTo);
           return bookingDateTo >= startOfMonth && bookingDateTo < endOfMonth;
         });
-        let validBookings = filteredBooking;
     this.bookings = this.mapBookingsWithNames(filteredBooking);
     console.log(this.bookings);
-    this.loadMonth(new Date());
+    this.loadMonth(this.currentMonth);
   }, error => {
     console.error('Could not load bookings:', error);
   });
