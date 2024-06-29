@@ -36,6 +36,8 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
 import { SessionExpiredDialogModule } from './dialog/session-expired-dialog/session-expired-dialog.module';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
+import { OAuthModule } from 'angular-oauth2-oidc';
+
 const routes: Routes = [
   { 
     path: '', 
@@ -78,7 +80,8 @@ const routes: Routes = [
     MatPaginatorModule,
     MatCheckboxModule,
     MatNativeDateModule,
-    MatTooltipModule
+    MatTooltipModule,
+    OAuthModule.forRoot()
   ],
   exports: [RouterModule],
   providers: [AuthService,

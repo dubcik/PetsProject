@@ -1,7 +1,10 @@
 import { Component } from '@angular/core';
 import { AuthService } from '../service/auth.service';
 import { Router } from '@angular/router';
-import { ConfigurationService } from '../services/configuration.service';
+import { ConfigurationService, Configuration } from '../services/configuration.service';
+import { OAuthService } from 'angular-oauth2-oidc';
+import { authCodeFlowConfig } from '../sso.config';
+import { JwksValidationHandler } from 'angular-oauth2-oidc-jwks';
 
 @Component({
   selector: 'app-login',
@@ -15,7 +18,16 @@ export class LoginComponent {
 
   constructor(
     private authService: AuthService, 
-    private router: Router) { }
+    private router: Router,
+    private oauthService: OAuthService) { 
+      this.configurationSingleSignOn();
+    }
+
+    configurationSingleSignOn() {
+      this.oauthService.configure(authCodeFlowConfig);
+      this.oauthService.tokenValidationHandler = new JwksValidationHandler();
+      this.oauthService.loadDiscoveryDocumentAndTryLogin();
+    }
 
     login() {
       this.authService.login(this.username, this.password).subscribe({
@@ -27,5 +39,11 @@ export class LoginComponent {
           this.error = 'Failed to login: ' + (err.message == "Unauthorized" ? "Incorrect username or password" : 'Unknown error');
         }
       });
+    }
+    loginOAuth() {
+      this.oauthService.initImplicitFlow();
+    }
+    logoutOAuth() {
+      this.oauthService.logOut();
     }
 }

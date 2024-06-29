@@ -19,7 +19,11 @@
                     </div>
                     
                     <button type="submit" [disabled]="!loginForm.form.valid">Login</button>
+                    
               </form>
+              <div></div>
+              <button (click)="loginOAuth()">login OAuth</button>
+              <button (click)="logoutOAuth()">logout OAuth</button>
               
       </div>
 </body>
