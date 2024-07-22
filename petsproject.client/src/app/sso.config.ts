@@ -1,11 +1,12 @@
 import { AuthConfig } from 'angular-oauth2-oidc';
 
 export const authCodeFlowConfig: AuthConfig = {
-  // Url of the Identity Provider
+  // Url of the external Identity Provider
   issuer: 'https://idsvr4.azurewebsites.net',
-
+  // Url of the proper Identity Provider
+  //issuer: 'https://localhost:5155',
   // URL of the SPA to redirect the user to after login
-  redirectUri: window.location.origin + '/index.html',
+  redirectUri: window.location.origin + '/home',
 
   // The SPA's id. The SPA is registerd with this id at the auth-server
   // clientId: 'server.code',

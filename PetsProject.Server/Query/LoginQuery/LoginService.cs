@@ -1,11 +1,15 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Primitives;
 using Microsoft.IdentityModel.Tokens;
+using PetsProject.Server.Models;
 using PetsProject.Server.Query.Token;
 using System.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
+using static PetsProject.Server.Query.UsersQuery.UserService;
 
 namespace PetsProject.Server.Query.LoginQuery
 {
@@ -31,32 +35,62 @@ namespace PetsProject.Server.Query.LoginQuery
             {
                 return "Unauthorized";
             }
-            // Token creation logic
+            return GenerateToken(user, user.RoleId == 1 ? "Admin" : "Manager");           
+        }
+        public async Task<string> OAuthLoginAsync(string email, IEnumerable<ClaimsGoogle> claimsGoogle = null)
+        {
+            var user = await _dbContext.Users
+                .Where(u => u.Email == email)
+                .FirstOrDefaultAsync();
+
+            if (user == null)
+            {
+                string passwordClaim = email;
+                if (claimsGoogle != null) 
+                {
+                    passwordClaim = claimsGoogle.FirstOrDefault(c => c.Type == "sub")?.Value ?? email;
+                }
+                user = new User
+                {
+                    Email = email,
+                    Login = email,
+                    Password = passwordClaim,
+                    FirstName = "OAuth", 
+                    LastName = "User",
+                    DateOfBirth = DateTime.UtcNow,
+                    IsActive = true,
+                    RoleId = 2, // Manager
+                };
+                user.HashPassword(passwordClaim);
+                _dbContext.Users.Add(user);
+                await _dbContext.SaveChangesAsync();
+            }
+
+            return GenerateToken(user, "Manager");
+        }
+
+        private string GenerateToken(User user, string role)
+        {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"]);
             var tokenId = Guid.NewGuid().ToString();
-            var role = user.RoleId == 1 ? "Admin" : "Manager";
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(new Claim[]
                 {
-                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-                    new Claim(ClaimTypes.Name, user.Login),
-                    new Claim(ClaimTypes.Role, role),
-                    new Claim(JwtRegisteredClaimNames.Jti, tokenId)
-
+                new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+                new Claim(ClaimTypes.Name, user.Login),
+                new Claim(ClaimTypes.Role, role),
+                new Claim(JwtRegisteredClaimNames.Jti, tokenId)
                 }),
                 Expires = DateTime.UtcNow.AddHours(2),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
             };
 
             var token = tokenHandler.CreateToken(tokenDescriptor);
-            var tokenString = tokenHandler.WriteToken(token);
-
-            return tokenString;
+            return tokenHandler.WriteToken(token);
         }
 
-        [HttpPost("logout")]
         public async Task<string> LogoutAsync(string tokenId)
         {
             if (!string.IsNullOrEmpty(tokenId))
@@ -70,10 +104,50 @@ namespace PetsProject.Server.Query.LoginQuery
             return "successful";
         }
 
+        public byte[] GenerateSalt()
+        {
+            byte[] salt = new byte[32];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(salt);
+            }
+            return salt;
+        }
+
+        public string HashPassword(string password)
+        {
+            var salt = GenerateSalt();
+
+            using (var pbkdf2 = new Rfc2898DeriveBytes(password, salt, 10000, HashAlgorithmName.SHA256))
+            {
+                byte[] hash = pbkdf2.GetBytes(32);
+                byte[] hashBytes = new byte[64];
+
+                Array.Copy(salt, 0, hashBytes, 0, 32);
+                Array.Copy(hash, 0, hashBytes, 32, 32);
+
+               return Convert.ToBase64String(hashBytes);
+            }
+        }
+
     }
     public class LoginModel
     {
         public string Username { get; set; }
         public string Password { get; set; }
+    }
+
+    public class ClaimsGoogle
+    {
+        public string Issuer { get; set; }
+        public string OriginalIssuer { get; set; }
+        public string Type { get; set; }
+        public string Value { get; set; }
+        public ClaimsGoogle(string issuer, string originalIssuer, string type, string value) {
+            Issuer = issuer;
+            OriginalIssuer = originalIssuer;
+            Type = type;
+            Value = value;
+        }
     }
 }

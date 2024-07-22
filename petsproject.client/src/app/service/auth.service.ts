@@ -54,6 +54,29 @@ export class AuthService {
       );
   }
 
+  loginGoogle() {
+    return this.http.get(`${this.config.apiUrl}/api/auth/google-login`);
+  }
+
+  loginOAuth(email: string) {
+    return this.http.post<any>(`${this.config.apiUrl}/api/auth/oauthlogin`, { email })
+      .pipe(map(response => {
+        if (response && response.token) {
+          const tokenDecoded: any = jwtDecode(response.token);
+            const userWithRole = { 
+              userId: tokenDecoded.nameid,
+              role: tokenDecoded.role , 
+              token: response.token};
+            localStorage.setItem('currentUser', JSON.stringify(userWithRole));
+            this.currentUserSubject.next(userWithRole);
+          //localStorage.setItem('currentUser', JSON.stringify(response));
+          //this.currentUserSubject.next(response);
+        }
+        return response;
+      }));
+  }
+  
+
   logout() {
     this.http.post(`${this.config.apiUrl}/api/auth/logout`, {})
       .pipe(

@@ -40,9 +40,38 @@ export class LoginComponent {
         }
       });
     }
+
     loginOAuth() {
       this.oauthService.initImplicitFlow();
     }
+
+    handleOAuthLogin() {
+      this.oauthService.events.subscribe(event => {
+        if (event.type === 'token_received') {
+          const claims = this.oauthService.getIdentityClaims() as any;
+          const email = claims.email;
+          if (email) {
+            this.authService.loginOAuth(email).subscribe({
+              next: (data) => {
+                this.router.navigate(['/home']);
+              },
+              error: (err) => {
+                console.error('OAuth login failed', err);
+                this.error = 'Failed to login with OAuth';
+              }
+            });
+          } else {
+            console.error('Email not found in claims');
+            this.error = 'Failed to login with OAuth';
+          }
+        }
+      });
+    }
+
+    loginWithGoogle() {
+      this.authService.loginGoogle();
+    }
+
     logoutOAuth() {
       this.oauthService.logOut();
     }
