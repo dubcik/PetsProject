@@ -28,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PetsProject.AbstractPersistence\PetsProject.AbstractPersistence.csproj" />
     <ProjectReference Include="..\petsproject.client\petsproject.client.esproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>

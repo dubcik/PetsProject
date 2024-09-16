@@ -7,14 +7,8 @@ public class CustomerContext : DbContext
 {
     public CustomerContext(DbContextOptions<CustomerContext> options) : base(options) { }
 
-    public DbSet<Client> Clients { get; set; }
-    public DbSet<Animal> Animals { get; set; }
-    public DbSet<AnimalType> AnimalTypes { get; set; }
-    public DbSet<HotelSpace> HotelSpaces { get; set; }
-    public DbSet<Hotel> Hotel { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<UserRole> UserRoles { get; set; }
-    public DbSet<Booking> Booking { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,25 +36,7 @@ public class CustomerContext : DbContext
 
         modelBuilder.Entity<User>().Property(u => u.Salt).HasColumnName("Salt");
 
-        modelBuilder.Entity<AnimalType>().HasData(AnimalType.PredefinedTypes);
-
         modelBuilder.Entity<UserRole>().HasData(UserRole.PredefinedRoles);
-
-        modelBuilder.Entity<Booking>()
-           .HasOne(b => b.User)
-           .WithMany()
-           .HasForeignKey(b => b.UserId);
-
-        modelBuilder.Entity<Booking>()
-            .HasOne(b => b.HotelSpace)
-            .WithMany()
-            .HasForeignKey(b => b.HotelSpaceId);
-
-        modelBuilder.Entity<Booking>()
-            .HasOne(b => b.Animal)
-            .WithMany()
-            .HasForeignKey(b => b.AnimalId);
-
     }
 
     public byte[] GenerateSalt()

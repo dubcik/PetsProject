@@ -1,28 +1,27 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.Server.Query.HotelQuery;
-using static PetsProject.Server.Query.HotelQuery.HotelService;
+using PetsProject.AbstractPersistence.Dto;
 
 [Route("api/hotels")]
 [ApiController]
 public class HotelController : ControllerBase
 {
-    private readonly IHotel _hotel;
+    //private readonly IHotel _hotel;
 
-    public HotelController(IHotel hotel)
+    public HotelController()//IHotel hotel)
     {
-        _hotel = hotel;
+       // _hotel = hotel;
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<HotelDTO>>> GetHotelSpaces()
+    public async Task<ActionResult<IEnumerable<HotelDto>>> GetHotelSpaces()
     {
         //var response = await _hotel.GetAllHotelsAsync();
-        return Ok(new List<HotelDTO>());
+        return Ok(new List<HotelDto>());
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<HotelDTO>> GetHotelSpace(int id)
+    public async Task<ActionResult<HotelDto>> GetHotelSpace(int id)
     {
       /*  var response = await _hotel.GetHotelByIdAsync(id);
 
@@ -31,12 +30,17 @@ public class HotelController : ControllerBase
             return NotFound();
         }*/
 
-        return Ok(new HotelDTO());
+        return Ok(new HotelDto()
+        {
+            Id = 1,
+            HotelName = "Test",
+            Description = "test"
+        });
     }
 
     [HttpPost]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PostHotelSpace(AddHotelDTO hotel)
+    public async Task<IActionResult> PostHotelSpace(AddHotelDto hotel)
     {
         /*var response = await _hotel.PostHotelAsync(hotel);
         if (response == "failed: Hotel exist")
@@ -49,7 +53,7 @@ public class HotelController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutHotelSpace(long id, AddHotelDTO hotelSpace)
+    public async Task<IActionResult> PutHotelSpace(long id, AddHotelDto hotelSpace)
     {
         /*var response = await _hotel.PutHotelAsync(id, hotelSpace);
 

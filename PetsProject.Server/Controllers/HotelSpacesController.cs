@@ -1,28 +1,27 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.Server.Query.HotelSpaceQuery;
-using static PetsProject.Server.Query.HotelSpaceQuery.HotelSpaceService;
+using PetsProject.AbstractPersistence.Dto;
 
 [Route("api/hotelspaces")]
 [ApiController]
 public class HotelSpacesController : ControllerBase
 {
-    private readonly IHotelSpace _hotelSpace;
+    //private readonly IHotelSpace _hotelSpace;
 
-    public HotelSpacesController(IHotelSpace hotelSpace)
+    public HotelSpacesController()//IHotelSpace hotelSpace)
     {
-        _hotelSpace = hotelSpace;
+        //_hotelSpace = hotelSpace;
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<HotelSpaceDTO>>> GetHotelSpaces()
+    public async Task<ActionResult<IEnumerable<HotelSpaceDto>>> GetHotelSpaces()
     {
        // var response = await _hotelSpace.GetAllHotelSpacesAsync();
-        return Ok(new List<HotelSpaceDTO>());
+        return Ok(new List<HotelSpaceDto>());
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<HotelSpaceDTO>> GetHotelSpace(int id)
+    public async Task<ActionResult<HotelSpaceDto>> GetHotelSpace(int id)
     {
        /* var response = await _hotelSpace.GetHotelSpaceByIdAsync(id);
 
@@ -31,12 +30,24 @@ public class HotelSpacesController : ControllerBase
             return NotFound();
         }*/
 
-        return Ok(new HotelSpaceDTO());
+        return Ok(new HotelSpaceDto()
+        {
+            Id = 1,
+            HotelName = "test",
+            SpaceName = "test",
+            TotalCapacity = 5,
+            OccupiedSpaces = 1,
+            AnimalTypeId = 1,
+            CreatedById = 1,
+            CreatedDate = DateTime.Now.AddDays(-5),
+            LastModifiedById = 1,
+            LastModifiedDate = DateTime.Now
+        });
     }
 
     [HttpPost]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult> PostHotelSpace(AddHotelSpaceDTO hotelSpace)
+    public async Task<ActionResult> PostHotelSpace(AddHotelSpaceDto hotelSpace)
     {
        /* var response = await _hotelSpace.PostHotelSpaceAsync(hotelSpace);
         if (response == "failed: HotelSpace exist" || response == "failed: Hotel does not exist")
@@ -49,7 +60,7 @@ public class HotelSpacesController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutHotelSpace(long id, AddHotelSpaceDTO hotelSpace)
+    public async Task<IActionResult> PutHotelSpace(long id, AddHotelSpaceDto hotelSpace)
     {
         /*var response = await _hotelSpace.PutHotelSpaceAsync(id, hotelSpace);
 

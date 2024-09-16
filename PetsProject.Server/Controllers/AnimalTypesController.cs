@@ -1,28 +1,27 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.Server.Query.AnimalTypeQuery;
-using static PetsProject.Server.Query.AnimalTypeQuery.AnimalTypeService;
+using PetsProject.AbstractPersistence.Dto;
 
 [Route("api/animaltypes")]
 [ApiController]
 public class AnimalTypesController : ControllerBase
 {
-    private readonly IAnimalType _animalTypeService;
+    //private readonly IAnimalType _animalTypeService;
 
-    public AnimalTypesController(IAnimalType animalTypeService)
+    public AnimalTypesController()//IAnimalType animalTypeService)
     {
-        _animalTypeService = animalTypeService;
+        //_animalTypeService = animalTypeService;
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<AnimalTypeDTO>>> GetAnimalTypes()
+    public async Task<ActionResult<IEnumerable<AnimalTypeDto>>> GetAnimalTypes()
     {
        // var animalType = await _animalTypeService.GetAllAnimalTypesAsync();
-        return Ok(new List<AnimalTypeDTO>());
+        return Ok(new List<AnimalTypeDto>());
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<AnimalTypeDTO>> GetAnimalType(int id)
+    public async Task<ActionResult<AnimalTypeDto>> GetAnimalType(int id)
     {
        /* var animalType = await _animalTypeService.GetAnimalTypeByIdAsync(id);
 
@@ -31,12 +30,12 @@ public class AnimalTypesController : ControllerBase
             return NotFound();
         }*/
 
-        return Ok(new AnimalTypeDTO());
+        return Ok(new AnimalTypeDto() { Id = 1, Description = "test"});
     }
 
     [HttpPost]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult> PostAnimalType(AddAnimalTypeDTO animalType)
+    public async Task<ActionResult> PostAnimalType(AddAnimalTypeDto animalType)
     {
         /*var response = await _animalTypeService.PostAnimalTypeAsync(animalType);
         if (response == "failed: AnimalType does does not exist")
@@ -49,7 +48,7 @@ public class AnimalTypesController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutAnimalType(long id, AddAnimalTypeDTO animalType)
+    public async Task<IActionResult> PutAnimalType(long id, AddAnimalTypeDto animalType)
     {
         /*var response = await _animalTypeService.PutAnimalTypeAsync(id, animalType);
         if (response == "failed: AnimalType does does not exist")

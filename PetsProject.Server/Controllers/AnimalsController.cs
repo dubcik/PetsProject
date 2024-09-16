@@ -1,30 +1,29 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.Server.Query.AnimalQuery;
-using static PetsProject.Server.Query.AnimalQuery.AnimalService;
+using PetsProject.AbstractPersistence.Dto;
 
 [Route("api/animals")]
 [ApiController]
 public class AnimalsController : ControllerBase
 {
-    private readonly IAnimal _animalServices;
+    //private readonly IAnimal _animalServices;
 
-    public AnimalsController(IAnimal animalServices)
+    public AnimalsController()//IAnimal animalServices)
     {
-        _animalServices = animalServices;
+       // _animalServices = animalServices;
     }
 
     [HttpGet]
     //[Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult<IEnumerable<AnimalDTO>>> GetAnimals()
+    public async Task<ActionResult<IEnumerable<AnimalDto>>> GetAnimals()
     {
         //var animal = await _animalServices.GetAllAnimalsAsync();
-        return Ok(new List<AnimalDTO>());
+        return Ok(new List<AnimalDto>());
     }
 
     [HttpGet("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult<AnimalDTO>> GetAnimal(int id)
+    public async Task<ActionResult<AnimalDto>> GetAnimal(int id)
     {
         /*var animal = await _animalServices.GetAnimalByIdAsync(id);
 
@@ -33,12 +32,17 @@ public class AnimalsController : ControllerBase
             return NotFound();
         }*/
 
-        return Ok(new AnimalDTO());
+        return Ok(new AnimalDto() { 
+            Id = 1,
+            Name = "test",
+            AnimalTypeId = 1,
+            ClientId = 1
+        });
     }
 
     [HttpPost]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult> PostAnimal(AddAnimalDTO animal)
+    public async Task<ActionResult> PostAnimal(AddAnimalDto animal)
     {
        /* var response = await _animalServices.PostAnimalAsync(animal);
         if (response == "failed: Animal exist" || response == "failed: Client does does not exist" || response == "failed: AnimalType does does not exist" )
@@ -51,7 +55,7 @@ public class AnimalsController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutAnimal(long id, AddAnimalDTO animal)
+    public async Task<IActionResult> PutAnimal(long id, AddAnimalDto animal)
     {
        /* var response = await _animalServices.PutAnimalAsync(id, animal);
         if (response == "failed: Animal not exist" || response == "failed: Client does does not exist" || response == "failed: AnimalType does does not exist")
