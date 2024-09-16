@@ -1,9 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PetsProject.Server.Query.LoginQuery;
-using PetsProject.Server.Query.Token;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 

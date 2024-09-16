@@ -17,32 +17,32 @@ public class HotelSpacesController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<HotelSpaceDTO>>> GetHotelSpaces()
     {
-        var response = await _hotelSpace.GetAllHotelSpacesAsync();
-        return Ok(response);
+       // var response = await _hotelSpace.GetAllHotelSpacesAsync();
+        return Ok(new List<HotelSpaceDTO>());
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<HotelSpaceDTO>> GetHotelSpace(int id)
     {
-        var response = await _hotelSpace.GetHotelSpaceByIdAsync(id);
+       /* var response = await _hotelSpace.GetHotelSpaceByIdAsync(id);
 
         if (response == null)
         {
             return NotFound();
-        }
+        }*/
 
-        return Ok(response);
+        return Ok(new HotelSpaceDTO());
     }
 
     [HttpPost]
     [Authorize(Roles = "Manager,Admin")]
     public async Task<ActionResult> PostHotelSpace(AddHotelSpaceDTO hotelSpace)
     {
-        var response = await _hotelSpace.PostHotelSpaceAsync(hotelSpace);
+       /* var response = await _hotelSpace.PostHotelSpaceAsync(hotelSpace);
         if (response == "failed: HotelSpace exist" || response == "failed: Hotel does not exist")
         {
             return BadRequest(response);
-        }
+        }*/
 
         return Ok();
     }
@@ -51,12 +51,12 @@ public class HotelSpacesController : ControllerBase
     [Authorize(Roles = "Manager,Admin")]
     public async Task<IActionResult> PutHotelSpace(long id, AddHotelSpaceDTO hotelSpace)
     {
-        var response = await _hotelSpace.PutHotelSpaceAsync(id, hotelSpace);
+        /*var response = await _hotelSpace.PutHotelSpaceAsync(id, hotelSpace);
 
         if (response == "failed: HotelSpace does not exist" || response == "failed: Hotel does not exist")
         {
             return BadRequest(response);
-        }
+        }*/
 
         return Ok();
     }
@@ -65,12 +65,12 @@ public class HotelSpacesController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteHotelSpace(long id)
     {
-        bool deleted = await _hotelSpace.DeleteHotelSpaceAsync(id);
+       /* bool deleted = await _hotelSpace.DeleteHotelSpaceAsync(id);
 
         if (!deleted)
         {
             return NotFound();
-        }
+        }*/
 
         return Ok();
     }

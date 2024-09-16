@@ -17,42 +17,42 @@ public class BookingController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<BookingDTO>>> GetAllBookings()
     {
-        var booking = await _bookingServices.GetAllBookingsAsync();
-        return Ok(booking);
+        //var booking = await _bookingServices.GetAllBookingsAsync();
+        return Ok(new List<BookingDTO>());
     }
 
     [HttpGet("{id}")]
     [Authorize(Roles = "Manager,Admin")]
     public async Task<ActionResult<BookingDTO>> GetBookingById(long id)
     {
-        var  booking = await _bookingServices.GetBookingByIdAsync(id);
+       /* var  booking = await _bookingServices.GetBookingByIdAsync(id);
 
         if (booking == null)
         {
             return NotFound();
         }
-
-        return Ok(booking);
+       */
+        return Ok(new BookingDTO());
     }
 
     [HttpGet("animal/{id}")]
     [Authorize(Roles = "Manager,Admin")]
     public async Task<ActionResult<IEnumerable<BookingDTO>>> GetBookingByAnimalIdAsync(long id)
     {
-        var  booking = await _bookingServices.GetBookingByAnimalIdAsync(id);
+        //var  booking = await _bookingServices.GetBookingByAnimalIdAsync(id);
 
-        return Ok(booking);
+        return Ok( new List<BookingDTO>());
     }
 
     [HttpPost]
     [Authorize(Roles = "Manager,Admin")]
     public async Task<IActionResult> PostBooking(AddBookingDTO booking)
     {
-        var response = await _bookingServices.PostBookingAsync(booking);
+        /*var response = await _bookingServices.PostBookingAsync(booking);
         if (response == "failed: booking exist")
         {
             return BadRequest(response);
-        }
+        }*/
 
         return Ok();
     }
@@ -61,12 +61,12 @@ public class BookingController : ControllerBase
     [Authorize(Roles = "Manager,Admin")]
     public async Task<IActionResult> PutBooking(long id, AddBookingDTO booking)
     {
-        var result = await _bookingServices.PutBookingAsync(id, booking);
+        /*var result = await _bookingServices.PutBookingAsync(id, booking);
 
         if (result == null)
         {
             return NotFound();
-        }
+        }*/
 
         return Ok();
     }
@@ -75,12 +75,12 @@ public class BookingController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteBooking(long id)
     {
-        bool deleted = await _bookingServices.DeleteBookingAsync(id);
+       /* bool deleted = await _bookingServices.DeleteBookingAsync(id);
 
         if (!deleted)
         {
             return NotFound();
-        }
+        }*/
 
         return Ok();
     }
