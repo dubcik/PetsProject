@@ -12,10 +12,10 @@ namespace PetsProject.Server.Models
         [Column(TypeName = "nvarchar(100)")]
         public string Name { get; set; }
 
-        // Foreign Key for AnimalType
+        // Foreign Key for UpdateBookingDto
         public long AnimalTypeId { get; set; }
 
-        // Navigation property for AnimalType
+        // Navigation property for UpdateBookingDto
         [ForeignKey("AnimalTypeId")]
         public AnimalType AnimalType { get; set; }
 

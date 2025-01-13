@@ -1,5 +1,5 @@
 ﻿
-using PetsProject.AbstractPersistence.Dto;
+using PetsProject.AbstractPersistence.Dtos;
 using PetsProject.Persistence.Models;
 
 namespace PetsProject.Persistence.ModelExtentions

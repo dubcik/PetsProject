@@ -1,75 +1,90 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.AbstractPersistence.Dto;
+using PetsProject.AbstractPersistence.Dtos;
+using PetsProject.Server.Commands.AnimalTypeCommands;
+using PetsProject.Server.Query.AnimalTypeQuery;
 
-[Route("api/animaltypes")]
-[ApiController]
-public class AnimalTypesController : ControllerBase
+namespace PetsProject.Server.AnimalTypesController
 {
-    //private readonly IAnimalType _animalTypeService;
-
-    public AnimalTypesController()//IAnimalType animalTypeService)
+    [Route("api/animaltypes")]
+    [ApiController]
+    public class AnimalTypesController : ControllerBase
     {
-        //_animalTypeService = animalTypeService;
-    }
-
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<AnimalTypeDto>>> GetAnimalTypes()
-    {
-       // var animalType = await _animalTypeService.GetAllAnimalTypesAsync();
-        return Ok(new List<AnimalTypeDto>());
-    }
-
-    [HttpGet("{id}")]
-    public async Task<ActionResult<AnimalTypeDto>> GetAnimalType(int id)
-    {
-       /* var animalType = await _animalTypeService.GetAnimalTypeByIdAsync(id);
-
-        if (animalType == null)
+        private readonly IMediator _mediator;
+        public AnimalTypesController(IMediator mediator)
         {
-            return NotFound();
-        }*/
+            _mediator = mediator;
+        }
 
-        return Ok(new AnimalTypeDto() { Id = 1, Description = "test"});
-    }
-
-    [HttpPost]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult> PostAnimalType(AddAnimalTypeDto animalType)
-    {
-        /*var response = await _animalTypeService.PostAnimalTypeAsync(animalType);
-        if (response == "failed: AnimalType does does not exist")
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<AnimalTypeDto>>> GetAnimalTypes()
         {
-            return BadRequest(response);
-        }*/
+            var animalTypes = await _mediator.Send(new GetAnimalTypesQuery());
 
-        return Ok();
-    }
+            return Ok(animalTypes);
+        }
 
-    [HttpPut("{id}")]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutAnimalType(long id, AddAnimalTypeDto animalType)
-    {
-        /*var response = await _animalTypeService.PutAnimalTypeAsync(id, animalType);
-        if (response == "failed: AnimalType does does not exist")
+        [HttpGet("{id}")]
+        public async Task<ActionResult<AnimalTypeDto>> GetAnimalType(int id)
         {
-            return BadRequest(response);
-        }*/
 
-        return Ok();
-    }
+            var animalTypes = await _mediator.Send(new GetAnimalTypeByIdQuery(id));
 
-    [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteAnimalType(int id)
-    {
-        /*bool deleted = await _animalTypeService.DeleteAnimalTypeAsync(id);
+            if (animalTypes == null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                return Ok(animalTypes);
+            }
+        }
 
-        if (!deleted)
+        [HttpPost]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<ActionResult> PostAnimalType(AddAnimalTypeDto animalType)
         {
-            return NotFound();
-        }*/
+            var result = await _mediator.Send(new AddAnimalTypeCommand(animalType));
+            if (result)
+            {
+                return BadRequest("Failed: UpdateBookingDto does does not exist");
+            }
 
-        return Ok();
+            return Ok();
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<IActionResult> PutAnimalType(long id, AddAnimalTypeDto animalType)
+        {
+            UpdateAnimalTypeDto updateAnimalTypeDto = new()
+            {
+                Id = id,
+                Description = animalType.Description
+            };
+
+            var result = await _mediator.Send(new UpdateAnimalTypeCommand(updateAnimalTypeDto));
+            if (result)
+            {
+                return BadRequest("Failed: UpdateBookingDto does does not exist");
+            }
+
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteAnimalType(int id)
+        {
+            var result = await _mediator.Send(new DeleteAnimalTypeCommand(id));
+
+            if (!result)
+            {
+                return NotFound();
+            }
+
+            return Ok();
+        }
     }
 }

@@ -1,87 +1,99 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.AbstractPersistence.Dto;
+using PetsProject.AbstractPersistence.Dtos;
+using PetsProject.Server.Commands.ClientCommands;
+using PetsProject.Server.Query.ClientQuery;
 
-[Route("api/clients")]
-[ApiController]
-public class ClientsController : ControllerBase
+
+namespace PetsProject.Server.ClientsController
 {
-    //private readonly IClient _clientServices;
-    public ClientsController()//IClient clientServices)
+    [Route("api/clients")]
+    [ApiController]
+    public class ClientsController : ControllerBase
     {
-       // _clientServices = clientServices;
-    }
+        private readonly IMediator _mediator;
 
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<ClientDto>>> GetClients()
-    {
-        //var clients = await _clientServices.GetAllClientsAsync();
-        return Ok(new List<ClientDto>());
-    }
-
-    [HttpGet("{id}")]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult<ClientDto>> GetClient(int id)
-    {
-       /* var client = await _clientServices.GetClientByIdAsync(id);
-
-        if (client == null)
+        public ClientsController(IMediator mediator)
         {
-            return NotFound();
-        }*/
+            _mediator = mediator;
+        }
 
-        return Ok(new ClientDto()
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<ClientDto>>> GetClients()
         {
-            Id = 1,
-            IDNP = "12345678901478",
-            Surname = "Test",
-            Name = "Test",
-            PhoneNumber = "Test",
-            Address = "Test",
-            CreatedDate = DateTime.Now,
-            VeterinarName = "Test",
-            VeterinarContact = "Test"
-        });
-    }
+            var clients = await _mediator.Send(new GetClientsQuery());
+            return Ok(clients);
+        }
 
-    [HttpPost]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult<ClientDto>> PostClient(AddClientDto client)
-    {
-        /*var response = await _clientServices.PostClientAsync(client);
-        if (response == "failed: Client exist")
+        [HttpGet("{id}")]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<ActionResult<ClientDto>> GetClient(int id)
         {
-            return BadRequest(response);
-        }*/
+            var client = await _mediator.Send(new GetClientByIdQuery(id));
 
-        return Ok();
-    }
+            if (client == null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                return Ok(client);
+            }
+        }
 
-    [HttpPut("{id}")]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutClient(long id, AddClientDto ClientDto)
-    {
-       /* var result = await _clientServices.PutClientAsync(id, ClientDto);
-
-        if (result == "failed: Client not exist")
+        [HttpPost]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<ActionResult<ClientDto>> PostClient(AddClientDto client)
         {
-            return NotFound(result);
-        }*/
+            var response = await _mediator.Send(new AddClientCommand(client));
+            if (response)
+            {
+                return BadRequest("Failed: Client exist");
+            }
 
-        return Ok();
-    }
+            return Ok();
+        }
 
-    [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteClient(int id)
-    {
-        /*bool deleted = await _clientServices.DeleteClientAsync(id);
-
-        if (!deleted)
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<IActionResult> PutClient(long id, AddClientDto ClientDto)
         {
-            return NotFound();
-        }*/
 
-        return Ok();
+            UpdateClientDto updateDto = new()
+            {
+                Id = id,
+                IDNP = ClientDto.IDNP,
+                Name = ClientDto.Name,
+                Surname = ClientDto.Surname,
+                PhoneNumber = ClientDto.PhoneNumber,
+                VeterinarContact = ClientDto.VeterinarContact,
+                VeterinarName = ClientDto.VeterinarName,
+                Address = ClientDto.Address
+            };
+
+            var response = await _mediator.Send(new UpdateClientCommand(updateDto));
+
+            if (response)
+            {
+                return BadRequest("Failed: Client not exist");
+            }
+
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteClient(int id)
+        {
+            var response = await _mediator.Send(new DeleteClientCommand(id));
+
+            if (!response)
+            {
+                return NotFound();
+            }
+
+            return Ok();
+        }
     }
 }

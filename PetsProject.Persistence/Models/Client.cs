@@ -1,4 +1,4 @@
-﻿using PetsProject.AbstractPersistence.Dto;
+﻿using PetsProject.AbstractPersistence.Dtos;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 

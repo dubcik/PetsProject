@@ -1,8 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Primitives;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using PetsProject.Server.Models;
+using PetsProject.Persistence.Migrations;
 using PetsProject.Server.Query.Token;
 using System.Data;
 using System.IdentityModel.Tokens.Jwt;
@@ -20,6 +18,7 @@ namespace PetsProject.Server.Query.LoginQuery
         public LoginService(CustomerContext dbContext, IConfiguration configuration)
         {
             _dbContext = dbContext;
+            //user service
 
             _configuration = configuration;
         }
@@ -34,41 +33,44 @@ namespace PetsProject.Server.Query.LoginQuery
             {
                 return "Unauthorized";
             }
-            return GenerateToken(user, user.RoleId == 1 ? "Admin" : "Manager");           
+            var userId = user.Id.ToString();
+            var userLogin = user.Login;
+            return GenerateToken(userId, userLogin, user.RoleId == 1 ? "Admin" : "Manager");           
         }
         public async Task<string> OAuthLoginAsync(string email, IEnumerable<ClaimsGoogle> claimsGoogle = null)
         {
-            var user = await _dbContext.Users
-                .Where(u => u.Email == email)
-                .FirstOrDefaultAsync();
+            /* var user = await _dbContext.Users
+                 .Where(u => u.Email == email)
+                 .FirstOrDefaultAsync();
 
-            if (user == null)
-            {
-                string passwordClaim = email;
-                if (claimsGoogle != null) 
-                {
-                    passwordClaim = claimsGoogle.FirstOrDefault(c => c.Type == "sub")?.Value ?? email;
-                }
-                user = new User
-                {
-                    Email = email,
-                    Login = email,
-                    Password = passwordClaim,
-                    FirstName = "OAuth", 
-                    LastName = "User",
-                    DateOfBirth = DateTime.UtcNow,
-                    IsActive = true,
-                    RoleId = 2, // Manager
-                };
-                user.HashPassword(passwordClaim);
-                _dbContext.Users.Add(user);
-                await _dbContext.SaveChangesAsync();
-            }
+             if (user == null)
+             {
+                 string passwordClaim = email;
+                 if (claimsGoogle != null) 
+                 {
+                     passwordClaim = claimsGoogle.FirstOrDefault(c => c.Type == "sub")?.Value ?? email;
+                 }
+                 user = new User
+                 {
+                     Email = email,
+                     Login = email,
+                     Password = passwordClaim,
+                     FirstName = "OAuth", 
+                     LastName = "User",
+                     DateOfBirth = DateTime.UtcNow,
+                     IsActive = true,
+                     RoleId = 2, // Manager
+                 };
+                 user.HashPassword(passwordClaim);
+                 _dbContext.Users.Add(user);
+                 await _dbContext.SaveChangesAsync();
+             }
 
-            return GenerateToken(user, "Manager");
+             return GenerateToken(user, "Manager");*/
+            return "true";
         }
 
-        private string GenerateToken(User user, string role)
+        private string GenerateToken(string userId, string userLogin, string role)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"]);
@@ -77,8 +79,8 @@ namespace PetsProject.Server.Query.LoginQuery
             {
                 Subject = new ClaimsIdentity(new Claim[]
                 {
-                new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-                new Claim(ClaimTypes.Name, user.Login),
+                new Claim(ClaimTypes.NameIdentifier, userId),
+                new Claim(ClaimTypes.Name, userLogin),
                 new Claim(ClaimTypes.Role, role),
                 new Claim(JwtRegisteredClaimNames.Jti, tokenId)
                 }),

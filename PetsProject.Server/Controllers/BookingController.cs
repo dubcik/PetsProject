@@ -1,93 +1,102 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.AbstractPersistence.Dto;
+using PetsProject.AbstractPersistence.Dtos;
+using PetsProject.Server.Commands.BookingCommands;
+using PetsProject.Server.Query.BookingQuery;
 
-
-[Route("api/booking")]
-[ApiController]
-public class BookingController : ControllerBase
+namespace PetsProject.Server.BookingController
 {
-    //private readonly IBooking _bookingServices;
-    public BookingController()//IBooking bookingServices)
+    [Route("api/booking")]
+    [ApiController]
+    public class BookingController : ControllerBase
     {
-        //_bookingServices = bookingServices;
-    }
-
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<BookingDto>>> GetAllBookings()
-    {
-        //var booking = await _bookingServices.GetAllBookingsAsync();
-        return Ok(new List<BookingDto>());
-    }
-
-    [HttpGet("{id}")]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult<BookingDto>> GetBookingById(long id)
-    {
-       /* var  booking = await _bookingServices.GetBookingByIdAsync(id);
-
-        if (booking == null)
+        private readonly IMediator _mediator;
+        public BookingController(IMediator mediator)
         {
-            return NotFound();
+            _mediator = mediator;
         }
-       */
-        return Ok(new BookingDto() { 
-            Id = 1, 
-            UserId = 1, 
-            AnimalId = 1, 
-            HotelSpaceId = 1, 
-            BookingDateFrom = DateTimeOffset.Now, 
-            BookingDateTo = DateTimeOffset.Now.AddDays(20),
-        });
-    }
 
-    [HttpGet("animal/{id}")]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult<IEnumerable<BookingDto>>> GetBookingByAnimalIdAsync(long id)
-    {
-        //var  booking = await _bookingServices.GetBookingByAnimalIdAsync(id);
-
-        return Ok( new List<BookingDto>());
-    }
-
-    [HttpPost]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PostBooking(AddBookingDto booking)
-    {
-        /*var response = await _bookingServices.PostBookingAsync(booking);
-        if (response == "failed: booking exist")
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<BookingDto>>> GetAllBookings()
         {
-            return BadRequest(response);
-        }*/
+            var bookings = await _mediator.Send(new GetBookingsQuery());
+            return Ok(bookings);
+        }
 
-        return Ok();
-    }
-
-    [HttpPut("{id}")]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutBooking(long id, AddBookingDto booking)
-    {
-        /*var result = await _bookingServices.PutBookingAsync(id, booking);
-
-        if (result == null)
+        [HttpGet("{id}")]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<ActionResult<BookingDto>> GetBookingById(long id)
         {
-            return NotFound();
-        }*/
+            var booking = await _mediator.Send(new GetBookingByIdQuery(id));
+            if (booking == null)
+            {
+                return NotFound();
+            }
 
-        return Ok();
-    }
+            return Ok(booking);
+        }
 
-    [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteBooking(long id)
-    {
-       /* bool deleted = await _bookingServices.DeleteBookingAsync(id);
-
-        if (!deleted)
+        [HttpGet("animal/{id}")]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<ActionResult<IEnumerable<BookingDto>>> GetBookingByAnimalIdAsync(long id)
         {
-            return NotFound();
-        }*/
+            var booking = await _mediator.Send(new GetBookingByAnimalIdQuery(id));
+            if (booking == null)
+            {
+                return NotFound();
+            }
 
-        return Ok();
+            return Ok(booking);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<IActionResult> PostBooking(AddBookingDto booking)
+        {
+            var result = await _mediator.Send(new AddBookingCommand(booking));
+            if (result)
+            {
+                return BadRequest("Failed: Booking exist");
+            }
+
+            return Ok();
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<IActionResult> PutBooking(long id, AddBookingDto booking)
+        {
+            UpdateBookingDto updateBookingDto = new()
+            {
+                Id = id,
+                BookingDateFrom = booking.BookingDateFrom,
+                BookingDateTo = booking.BookingDateTo,
+                UserId = booking.UserId,
+                HotelSpaceId = booking.HotelSpaceId,
+                AnimalId = booking.AnimalId
+            };
+
+            var result = await _mediator.Send(new UpdateBookingCommand(updateBookingDto));
+            if (!result)
+            {
+                return BadRequest("Failed: Booking does not exist");
+            }
+
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteBooking(long id)
+        {
+            var result = await _mediator.Send(new DeleteBookingCommand(id));
+            if (!result)
+            {
+                return NotFound();
+            }
+
+            return Ok();
+        }
     }
 }

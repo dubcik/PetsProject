@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using PetsProject.Server.Query.LoginQuery;
 using PetsProject.Server.Query.Token;
 using System.IdentityModel.Tokens.Jwt;
 using PetsProject.Persistence;
+using PetProject.Core;
+using MediatR;
+using PetsProject.Server.Handlers.Animals;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,8 +46,8 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 // Configure DbContext with SQL Server
-builder.Services.AddDbContext<CustomerContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+//builder.Repositories.AddDbContext<CustomerContext>(options =>
+//    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 //Add Authentication
 builder.Services.AddAuthentication(options =>
@@ -93,15 +94,10 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("AdminPolicy", policy => policy.RequireClaim("role", "Admin"));
 });
 
-//builder.Services.PersistenceInit();
-//builder.Services.AddScoped<IAnimalService, AnimalService>();
-
-//builder.Services.AddScoped<IUser, UserService>();
-//builder.Services.AddScoped<IAnimalType, AnimalTypeService>();
-//builder.Services.AddScoped<IBooking, BookingService>();
-//builder.Services.AddScoped<IClient, ClientService>();
-//builder.Services.AddScoped<IHotel, HotelService>();
-//builder.Services.AddScoped<IHotelSpace, HotelSpaceService>();
+builder.Services.PersistenceInit(builder.Configuration);
+builder.Services.CoreInit(builder.Configuration);
+builder.Services.AddMediatR(typeof(GetAnimalsQueryHandler).Assembly);
+builder.Services.AddMediatR(typeof(GetAnimalByIdQueryHandler).Assembly);
 builder.Services.AddScoped<ILogin, LoginService>();
 builder.Services.AddCors(options =>
 {

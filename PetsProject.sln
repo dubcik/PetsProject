@@ -7,9 +7,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PetsProject.Server", "PetsP
 EndProject
 Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "petsproject.client", "petsproject.client\petsproject.client.esproj", "{65A78F28-0C75-4ABF-9DD2-3BA29CCAD8FA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PetsProject.AbstractPersistence", "PetsProject.AbstractPersistence\PetsProject.AbstractPersistence.csproj", "{F003E8FD-CF09-469B-B202-21A961784F22}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PetsProject.AbstractPersistence", "PetsProject.AbstractPersistence\PetsProject.AbstractPersistence.csproj", "{F003E8FD-CF09-469B-B202-21A961784F22}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PetsProject.Persistence", "PetsProject.Persistence\PetsProject.Persistence.csproj", "{739378B1-34EB-4CC7-A917-F7EEC312AA3A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PetsProject.Persistence", "PetsProject.Persistence\PetsProject.Persistence.csproj", "{739378B1-34EB-4CC7-A917-F7EEC312AA3A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PetsProject.Core", "PetProject.Core\PetsProject.Core.csproj", "{EFB0373E-040A-4207-9273-70D889739D97}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -35,6 +37,10 @@ Global
 		{739378B1-34EB-4CC7-A917-F7EEC312AA3A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{739378B1-34EB-4CC7-A917-F7EEC312AA3A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{739378B1-34EB-4CC7-A917-F7EEC312AA3A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EFB0373E-040A-4207-9273-70D889739D97}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EFB0373E-040A-4207-9273-70D889739D97}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EFB0373E-040A-4207-9273-70D889739D97}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EFB0373E-040A-4207-9273-70D889739D97}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

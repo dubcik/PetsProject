@@ -1,82 +1,91 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.AbstractPersistence.Dto;
+using PetsProject.AbstractPersistence.Dtos;
+using PetsProject.Server.ViewModels;
+using PetsProject.Server.Query.AnimalQuery;
+using PetsProject.Server.Commands.AnimalCommands;
+using MediatR;
 
-[Route("api/animals")]
-[ApiController]
-public class AnimalsController : ControllerBase
+namespace PetsProject.Server.AnimalsController
 {
-    //private readonly IAnimal _animalServices;
+    [Route("api/animals")]
+    [ApiController]
+    /* SQRS(differnt project for Comamand and Query) ReadProject + WriteProject
+     * 
+     * View/API
+     * BL(mediator/handler(command + query) + service)
+     * Persistance/Entity()
+     */
 
-    public AnimalsController()//IAnimal animalServices)
+    public class AnimalsController : ControllerBase
     {
-       // _animalServices = animalServices;
-    }
+        private readonly IMediator _mediator;
 
-    [HttpGet]
-    //[Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult<IEnumerable<AnimalDto>>> GetAnimals()
-    {
-        //var animal = await _animalServices.GetAllAnimalsAsync();
-        return Ok(new List<AnimalDto>());
-    }
-
-    [HttpGet("{id}")]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult<AnimalDto>> GetAnimal(int id)
-    {
-        /*var animal = await _animalServices.GetAnimalByIdAsync(id);
-
-        if (animal == null)
+        public AnimalsController(IMediator mediator)
         {
-            return NotFound();
-        }*/
+            _mediator = mediator;
+        }
 
-        return Ok(new AnimalDto() { 
-            Id = 1,
-            Name = "test",
-            AnimalTypeId = 1,
-            ClientId = 1
-        });
-    }
-
-    [HttpPost]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult> PostAnimal(AddAnimalDto animal)
-    {
-       /* var response = await _animalServices.PostAnimalAsync(animal);
-        if (response == "failed: Animal exist" || response == "failed: Client does does not exist" || response == "failed: AnimalType does does not exist" )
+        [HttpGet]
+        //[Authorize(Roles = "Manager,Admin")]
+        public async Task<ActionResult<IEnumerable<AnimalViewModels>>> GetAnimals()
         {
-            return BadRequest(response);
-        }*/
+            var animals = await _mediator.Send(new GetAnimalsQuery());
+            return Ok(animals);
+        }
 
-        return Ok();
-    }
-
-    [HttpPut("{id}")]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutAnimal(long id, AddAnimalDto animal)
-    {
-       /* var response = await _animalServices.PutAnimalAsync(id, animal);
-        if (response == "failed: Animal not exist" || response == "failed: Client does does not exist" || response == "failed: AnimalType does does not exist")
+        [HttpGet("{id}")]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<ActionResult<AnimalViewModels?>> GetAnimal(int id)
         {
-            return BadRequest(response);
-        }*/
+            var animal = await _mediator.Send(new GetAnimalByIdQuery(id));
+            if (animal != null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                return Ok(animal);
+            }
+        }
 
-        return Ok();
-    }
-
-    [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteAnimal(int id)
-    {
-       /* bool deleted = await _animalServices.DeleteAnimalAsync(id);
-
-        if (!deleted)
+        [HttpPost]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<ActionResult> PostAnimal(AddAnimalDto animal)
         {
-            return NotFound();
-        }*/
+            var result = await _mediator.Send(new AddAnimalCommand(animal));
+            if (!result)
+            {
+                return BadRequest("failed to add Animal");
+            }
 
-        return Ok();
+            return Ok();
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<IActionResult> PutAnimal(UpdateAnimalDto animal)
+        {
+            var result = await _mediator.Send(new UpdateAnimalCommand(animal));
+            if (!result)
+            {
+                return BadRequest("failed to update Animal");
+            }
+
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteAnimal(int id)
+        {
+            var result = await _mediator.Send(new DeleteAnimalCommand(id));
+            if (!result)
+            {
+                return NotFound();
+            }
+
+            return Ok();
+        }
     }
 }

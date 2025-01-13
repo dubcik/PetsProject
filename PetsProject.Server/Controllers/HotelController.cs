@@ -1,81 +1,91 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.AbstractPersistence.Dto;
+using PetsProject.AbstractPersistence.Dtos;
+using PetsProject.Server.Commands.HotelCommands;
+using PetsProject.Server.Query.HotelQuery;
 
-[Route("api/hotels")]
-[ApiController]
-public class HotelController : ControllerBase
+
+namespace PetsProject.Server.HotelController
 {
-    //private readonly IHotel _hotel;
-
-    public HotelController()//IHotel hotel)
+    [Route("api/hotels")]
+    [ApiController]
+    public class HotelController : ControllerBase
     {
-       // _hotel = hotel;
-    }
+        private readonly IMediator _mediator;
 
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<HotelDto>>> GetHotelSpaces()
-    {
-        //var response = await _hotel.GetAllHotelsAsync();
-        return Ok(new List<HotelDto>());
-    }
-
-    [HttpGet("{id}")]
-    public async Task<ActionResult<HotelDto>> GetHotelSpace(int id)
-    {
-      /*  var response = await _hotel.GetHotelByIdAsync(id);
-
-        if (response == null)
+        public HotelController(IMediator mediator)
         {
-            return NotFound();
-        }*/
+            _mediator = mediator;
+        }
 
-        return Ok(new HotelDto()
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<HotelDto>>> GetHotelSpaces()
         {
-            Id = 1,
-            HotelName = "Test",
-            Description = "test"
-        });
-    }
+            var response = await _mediator.Send(new GetHotelsQuery());
+            return Ok(response);
+        }
 
-    [HttpPost]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PostHotelSpace(AddHotelDto hotel)
-    {
-        /*var response = await _hotel.PostHotelAsync(hotel);
-        if (response == "failed: Hotel exist")
+        [HttpGet("{id}")]
+        public async Task<ActionResult<HotelDto>> GetHotelSpace(int id)
         {
-            return BadRequest(response);
-        }*/
+            var response = await _mediator.Send(new GetHotelByIdQuery(id));
 
-        return Ok();
-    }
+            if (response == null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                return Ok(response);
+            }
+        }
 
-    [HttpPut("{id}")]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutHotelSpace(long id, AddHotelDto hotelSpace)
-    {
-        /*var response = await _hotel.PutHotelAsync(id, hotelSpace);
-
-        if (response == "failed: Hotel does not exist")
+        [HttpPost]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<IActionResult> PostHotelSpace(AddHotelDto hotel)
         {
-            return BadRequest(response);
-        }*/
+            var response = await _mediator.Send(new AddHotelCommand(hotel));
+            if (response)
+            {
+                return BadRequest("Failed: Hotel exist");
+            }
 
-        return Ok();
-    }
+            return Ok();
+        }
 
-    [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteHotelSpace(int id)
-    {
-        /*bool deleted = await _hotel.DeleteHotelAsync(id);
-
-        if (!deleted)
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<IActionResult> PutHotelSpace(long id, AddHotelDto hotelSpace)
         {
-            return NotFound();
-        }*/
+            UpdateHotelDto updateHotelDto = new()
+            {
+                Description = hotelSpace.Description,
+                HotelName = hotelSpace.HotelName,
+                Id = id
+            };
 
-        return Ok();
+            var response = await _mediator.Send(new UpdateHotelCommand(updateHotelDto));
+
+            if (response)
+            {
+                return BadRequest("Failed: Hotel does not exist");
+            }
+
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteHotelSpace(int id)
+        {
+            var response = await _mediator.Send(new DeleteHotelCommand(id));
+            if (!response)
+            {
+                return NotFound();
+            }
+
+            return Ok();
+        }
     }
 }

@@ -1,66 +1,66 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using PetsProject.Server.Models;
-using System.Security.Cryptography;
+﻿//using Microsoft.AspNetCore.Identity;
+//using Microsoft.EntityFrameworkCore;
+//using PetsProject.Server.Models;
+//using System.Security.Cryptography;
 
-public class CustomerContext : DbContext
-{
-    public CustomerContext(DbContextOptions<CustomerContext> options) : base(options) { }
+//public class CustomerContext : DbContext
+//{
+//    public CustomerContext(DbContextOptions<CustomerContext> options) : base(options) { }
 
-    public DbSet<User> Users { get; set; }
-    public DbSet<UserRole> UserRoles { get; set; }
+//    public DbSet<User> Users { get; set; }
+//    public DbSet<UserRole> UserRoles { get; set; }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        byte[] salt = GenerateSalt();
-        string password = "hashed-password!"; 
+//    protected override void OnModelCreating(ModelBuilder modelBuilder)
+//    {
+//        byte[] salt = GenerateSalt();
+//        string password = "hashed-password!"; 
 
-        // Hash the password with the generated salt
-        string hashedPassword = HashPassword(password, salt);
-        base.OnModelCreating(modelBuilder);
-        modelBuilder.Entity<User>().HasData(new User
-        {
-            UserId = 1,
-            Login = "admin",
-            Email = "marius.bunescu@amdaris.com",
-            // IMPORTANT: Ensure to hash your password before seeding
-            Password = hashedPassword, 
-            IsActive = true,
-            FirstName = "Marius",
-            LastName = "Bunescu",
-            DateOfBirth = new DateTime(2002, 02, 15, 10, 30, 50),
-            PhoneNumber = "+37300000000",
-            RoleId = 1,
-            Salt = salt
-        });
+//        // Hash the password with the generated salt
+//        string hashedPassword = HashPassword(password, salt);
+//        base.OnModelCreating(modelBuilder);
+//        modelBuilder.Entity<User>().HasData(new User
+//        {
+//            UserId = 1,
+//            Login = "admin",
+//            Email = "marius.bunescu@amdaris.com",
+//            // IMPORTANT: Ensure to hash your password before seeding
+//            Password = hashedPassword, 
+//            IsActive = true,
+//            FirstName = "Marius",
+//            LastName = "Bunescu",
+//            DateOfBirth = new DateTime(2002, 02, 15, 10, 30, 50),
+//            PhoneNumber = "+37300000000",
+//            RoleId = 1,
+//            Salt = salt
+//        });
 
-        modelBuilder.Entity<User>().Property(u => u.Salt).HasColumnName("Salt");
+//        modelBuilder.Entity<User>().Property(u => u.Salt).HasColumnName("Salt");
 
-        modelBuilder.Entity<UserRole>().HasData(UserRole.PredefinedRoles);
-    }
+//        modelBuilder.Entity<UserRole>().HasData(UserRole.PredefinedRoles);
+//    }
 
-    public byte[] GenerateSalt()
-    {
-        byte[] salt = new byte[32];
-        using (var rng = RandomNumberGenerator.Create())
-        {
-            rng.GetBytes(salt);
-        }
-        return salt;
-    }
+//    public byte[] GenerateSalt()
+//    {
+//        byte[] salt = new byte[32];
+//        using (var rng = RandomNumberGenerator.Create())
+//        {
+//            rng.GetBytes(salt);
+//        }
+//        return salt;
+//    }
 
-    public string HashPassword(string password, byte[] salt)
-    {
-        using (var pbkdf2 = new Rfc2898DeriveBytes(password, salt, 10000, HashAlgorithmName.SHA256))
-        {
-            byte[] hash = pbkdf2.GetBytes(32); 
-            byte[] hashBytes = new byte[64]; 
+//    public string HashPassword(string password, byte[] salt)
+//    {
+//        using (var pbkdf2 = new Rfc2898DeriveBytes(password, salt, 10000, HashAlgorithmName.SHA256))
+//        {
+//            byte[] hash = pbkdf2.GetBytes(32); 
+//            byte[] hashBytes = new byte[64]; 
 
-            Array.Copy(salt, 0, hashBytes, 0, 32);
-            Array.Copy(hash, 0, hashBytes, 32, 32);
+//            Array.Copy(salt, 0, hashBytes, 0, 32);
+//            Array.Copy(hash, 0, hashBytes, 32, 32);
 
-            // Convert to Base64 for storing in the database
-            return Convert.ToBase64String(hashBytes);
-        }
-    }
-}
+//            // Convert to Base64 for storing in the database
+//            return Convert.ToBase64String(hashBytes);
+//        }
+//    }
+//}

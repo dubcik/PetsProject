@@ -1,88 +1,93 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetsProject.AbstractPersistence.Dto;
+using PetsProject.AbstractPersistence.Dtos;
+using PetsProject.Server.Commands.HotelSpaceCommands;
+using PetsProject.Server.Query.HotelSpaceQuery;
 
-[Route("api/hotelspaces")]
-[ApiController]
-public class HotelSpacesController : ControllerBase
+
+namespace PetsProject.Server.HotelSpacesController
 {
-    //private readonly IHotelSpace _hotelSpace;
-
-    public HotelSpacesController()//IHotelSpace hotelSpace)
+    [Route("api/hotelspaces")]
+    [ApiController]
+    public class HotelSpacesController : ControllerBase
     {
-        //_hotelSpace = hotelSpace;
-    }
+        private readonly IMediator _mediator;
 
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<HotelSpaceDto>>> GetHotelSpaces()
-    {
-       // var response = await _hotelSpace.GetAllHotelSpacesAsync();
-        return Ok(new List<HotelSpaceDto>());
-    }
-
-    [HttpGet("{id}")]
-    public async Task<ActionResult<HotelSpaceDto>> GetHotelSpace(int id)
-    {
-       /* var response = await _hotelSpace.GetHotelSpaceByIdAsync(id);
-
-        if (response == null)
+        public HotelSpacesController(IMediator mediator)
         {
-            return NotFound();
-        }*/
+            _mediator = mediator;
+        }
 
-        return Ok(new HotelSpaceDto()
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<HotelSpaceDto>>> GetHotelSpaces()
         {
-            Id = 1,
-            HotelName = "test",
-            SpaceName = "test",
-            TotalCapacity = 5,
-            OccupiedSpaces = 1,
-            AnimalTypeId = 1,
-            CreatedById = 1,
-            CreatedDate = DateTime.Now.AddDays(-5),
-            LastModifiedById = 1,
-            LastModifiedDate = DateTime.Now
-        });
-    }
+            var response = await _mediator.Send(new GetHotelSpacesQuery());
+            return Ok(response);
+        }
 
-    [HttpPost]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<ActionResult> PostHotelSpace(AddHotelSpaceDto hotelSpace)
-    {
-       /* var response = await _hotelSpace.PostHotelSpaceAsync(hotelSpace);
-        if (response == "failed: HotelSpace exist" || response == "failed: Hotel does not exist")
+        [HttpGet("{id}")]
+        public async Task<ActionResult<HotelSpaceDto>> GetHotelSpace(int id)
         {
-            return BadRequest(response);
-        }*/
+            var response = await _mediator.Send(new GetHotelSpaceByIdQuery(id));
+            if (response == null)
+            {
+                return NotFound();
+            }
 
-        return Ok();
-    }
+            return Ok(response);
+        }
 
-    [HttpPut("{id}")]
-    [Authorize(Roles = "Manager,Admin")]
-    public async Task<IActionResult> PutHotelSpace(long id, AddHotelSpaceDto hotelSpace)
-    {
-        /*var response = await _hotelSpace.PutHotelSpaceAsync(id, hotelSpace);
-
-        if (response == "failed: HotelSpace does not exist" || response == "failed: Hotel does not exist")
+        [HttpPost]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<ActionResult> PostHotelSpace(AddHotelSpaceDto hotelSpace)
         {
-            return BadRequest(response);
-        }*/
+            var response = await _mediator.Send(new AddHotelSpaceCommand(hotelSpace));
+            if (response)
+            {
+                return BadRequest("Failed: Hotel exist");
+            }
 
-        return Ok();
-    }
+            return Ok();
+        }
 
-    [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteHotelSpace(long id)
-    {
-       /* bool deleted = await _hotelSpace.DeleteHotelSpaceAsync(id);
-
-        if (!deleted)
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Manager,Admin")]
+        public async Task<IActionResult> PutHotelSpace(long id, AddHotelSpaceDto hotelSpace)
         {
-            return NotFound();
-        }*/
+            UpdateHotelSpaceDto updateHotelSpaceDto = new()
+            {
+                Id = id,
+                HotelName = hotelSpace.HotelName,
+                SpaceName = hotelSpace.SpaceName,
+                TotalCapacity = hotelSpace.TotalCapacity,
+                AnimalTypeId = hotelSpace.AnimalTypeId,
+                CreatedById = hotelSpace.CreatedById,
+                CreatedDate = hotelSpace.CreatedDate,
+                LastModifiedById = hotelSpace.LastModifiedById,
+                LastModifiedDate = hotelSpace.LastModifiedDate
+            };
 
-        return Ok();
+            var response = await _mediator.Send(new UpdateHotelSpaceCommand(updateHotelSpaceDto));
+            if (response)
+            {
+                return BadRequest("Failed: Hotel does not exist");
+            }
+
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteHotelSpace(long id)
+        {
+            var response = await _mediator.Send(new DeleteHotelSpaceCommand(id));
+            if (!response)
+            {
+                return NotFound();
+            }
+
+            return Ok();
+        }
     }
 }
