@@ -5,8 +5,13 @@ using PetsProject.Server.Query.Token;
 using System.IdentityModel.Tokens.Jwt;
 using PetsProject.Persistence;
 using PetProject.Core;
-using MediatR;
 using PetsProject.Server.Handlers.Animals;
+using PetsProject.Server.Handlers.AnimalType;
+using PetsProject.Server.Handlers.Booking;
+using PetsProject.Server.Handlers.Client;
+using PetsProject.Server.Handlers.Hotel;
+using PetsProject.Server.Handlers.HotelSpace;
+using PetsProject.Server.Handlers.User;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -96,8 +101,57 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.PersistenceInit(builder.Configuration);
 builder.Services.CoreInit(builder.Configuration);
-builder.Services.AddMediatR(typeof(GetAnimalsQueryHandler).Assembly);
-builder.Services.AddMediatR(typeof(GetAnimalByIdQueryHandler).Assembly);
+#region AddMediaR
+#region Animal
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAnimalsQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAnimalByIdQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AddAnimalCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateAnimalCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteAnimalCommandHandler).Assembly));
+#endregion
+#region AnimalType
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAnimalTypesQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAnimalTypeByIdQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AddAnimalTypeCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateAnimalTypeCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteAnimalTypeCommandHandler).Assembly));
+#endregion
+#region Booking
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetBookingsQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetBookingByIdQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AddBookingCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateBookingCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteBookingCommandHandler).Assembly));
+#endregion
+#region Client
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetClientsQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetClientByIdQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AddClientCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateClientCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteClientCommandHandler).Assembly));
+#endregion
+#region Hotel
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetHotelsQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetHotelByIdQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AddHotelCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateHotelCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteHotelCommandHandler).Assembly));
+#endregion
+#region HotelSpace
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetHotelSpacesQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetHotelSpaceByIdQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AddHotelSpaceCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateHotelSpaceCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteHotelSpaceCommandHandler).Assembly));
+#endregion
+#region User
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetUsersQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetUserByIdQueryHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AddUserCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateUserCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteUserCommandHandler).Assembly));
+#endregion
+#endregion
 builder.Services.AddScoped<ILogin, LoginService>();
 builder.Services.AddCors(options =>
 {

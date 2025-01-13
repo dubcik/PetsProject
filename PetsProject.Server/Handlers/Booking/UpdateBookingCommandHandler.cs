@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using PetsProject.Core.Services;
-using PetsProject.Server.Commands.BookingCommandCommands;
+using PetsProject.Server.Commands.BookingCommands;
 
 namespace PetsProject.Server.Handlers.Booking
 {
