@@ -25,34 +25,35 @@ export class AddEditBookingComponent implements OnInit {
   hotelSpaces: HotelSpaceDTO[] = [];
   users: UserDTO[] = [];
   animalTypes: AnimalTypeDTO[] = [];
-  
+
   animalNames: { [key: number]: string } = {};
   hotelSpaceNames: { [key: number]: string } = {};
   userNames: { [key: number]: string } = {};
 
   constructor(
-    private fb: FormBuilder, 
+    private fb: FormBuilder,
     private http: HttpClient,
     private config: ConfigurationService,
     private dialogRef: MatDialogRef<AddEditBookingComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { bookingId: number}) {
-      this.bookingId = data.bookingId == null ? null : data.bookingId;
-      this.isEdit = this.bookingId == null ? false : true;
-      this.bookingForm = this.fb.group({
-        bookingId: [{value:'', disabled: true}, [ Validators.pattern(/^\d+$/)]],
-        bookingDateFrom: ['', [Validators.required]],
-        bookingTimeFrom: ['', Validators.required],
-        bookingDateTo: ['', [Validators.required]],
-        bookingTimeTo: ['', Validators.required],
-        userId:  ['', [Validators.required]],
-        userName: [''],
-        hotelSpaceId: ['', [Validators.required]],
-        hotelSpaceName: [''],
-        animalId: ['', [Validators.required]],
-        animalName: [''],
-      },{ validators: dateTimeValidator
-      }, );
-    }
+    @Inject(MAT_DIALOG_DATA) public data: { bookingId: number }) {
+    this.bookingId = data.bookingId == null ? null : data.bookingId;
+    this.isEdit = this.bookingId == null ? false : true;
+    this.bookingForm = this.fb.group({
+      bookingId: [{ value: '', disabled: true }, [Validators.pattern(/^\d+$/)]],
+      bookingDateFrom: ['', [Validators.required]],
+      bookingTimeFrom: ['', Validators.required],
+      bookingDateTo: ['', [Validators.required]],
+      bookingTimeTo: ['', Validators.required],
+      userId: ['', [Validators.required]],
+      userName: [''],
+      hotelSpaceId: ['', [Validators.required]],
+      hotelSpaceName: [''],
+      animalId: ['', [Validators.required]],
+      animalName: [''],
+    }, {
+      validators: dateTimeValidator
+    },);
+  }
 
   async ngOnInit(): Promise<void> {
     this.onChanges();
@@ -61,7 +62,7 @@ export class AddEditBookingComponent implements OnInit {
       await this.loadUsers();
       await this.loadHotelSpaces();
       await this.loadAnimalTypes();
-      if (this.bookingId != null ) {
+      if (this.bookingId != null) {
         await this.loadBooking(this.bookingId);
       }
     } catch (error) {
@@ -71,7 +72,7 @@ export class AddEditBookingComponent implements OnInit {
 
   onChanges(): void {
     this.bookingForm.get('bookingDateFrom')!.valueChanges.subscribe(val => {
-      this.minToDate = new Date(val); 
+      this.minToDate = new Date(val);
       if (new Date(this.bookingForm.get('bookingDateTo')!.value) < this.minToDate) {
         this.bookingForm.get('bookingDateTo')!.setValue('');
       }
@@ -79,33 +80,34 @@ export class AddEditBookingComponent implements OnInit {
 
     this.bookingForm.get('bookingTimeFrom')!.valueChanges.subscribe(val => {
       const fromTime = moment(val, 'HH:mm:ss');
-      this.minToTime = fromTime.add(1, 'minutes').format('HH:mm:ss'); 
+      this.minToTime = fromTime.add(1, 'minutes').format('HH:mm:ss');
       const toTime = moment(this.bookingForm.get('bookingTimeTo')!.value, 'HH:mm:ss');
       if (toTime.isBefore(fromTime) && this.bookingForm.get('bookingDateFrom')!.value === this.bookingForm.get('bookingDateTo')!.value) {
         this.bookingForm.get('bookingTimeTo')!.setValue(this.minToTime);
       }
     });
   }
-  
+
   private async updateBooking(booking: AddBookingDTO) {
     const url = `${this.config.apiUrl}/api/booking/${this.bookingId}`;
-  this.http.put<AddBookingDTO>(url, booking).toPromise().then(
-    () => this.dialogRef.close(true),
-    (error) => {
-      this.error = error.message;
-      console.error("Failed to update booking", error);
-    }
-  );}
+    this.http.put<AddBookingDTO>(url, booking).toPromise().then(
+      () => this.dialogRef.close(true),
+      (error) => {
+        this.error = error.message;
+        console.error("Failed to update booking", error);
+      }
+    );
+  }
 
   private async saveBooking(booking: AddBookingDTO) {
     const url = `${this.config.apiUrl}/api/booking`;
-      this.http.post<AddBookingDTO>(url, booking, { }).toPromise().then(
-        () => this.dialogRef.close(true),
-        (error) => {
-          this.error = error.message;
-          console.error("Failed to save new booking", error);
-        }
-      );
+    this.http.post<AddBookingDTO>(url, booking, {}).toPromise().then(
+      () => this.dialogRef.close(true),
+      (error) => {
+        this.error = error.message;
+        console.error("Failed to save new booking", error);
+      }
+    );
   }
 
   async loadBooking(bookingId: number | null) {
@@ -130,12 +132,12 @@ export class AddEditBookingComponent implements OnInit {
       );
     }
   }
-  
+
   async loadAnimals() {
     await this.http.get<AnimalDTO[]>(`${this.config.apiUrl}/api/animals`).subscribe(data => {
       this.animals = data;
       data.forEach(
-        animal => this.animalNames[animal.animalId] = animal.name);
+        animal => this.animalNames[animal.id] = animal.name);
     }, error => {
       console.error('Could not load animals:', error);
     });
@@ -145,7 +147,7 @@ export class AddEditBookingComponent implements OnInit {
     await this.http.get<UserDTO[]>(`${this.config.apiUrl}/api/users`).subscribe(data => {
       this.users = data;
       data.forEach(
-        user => this.userNames[user.userId] = user.lastName+" "+user.firstName);
+        user => this.userNames[user.userId] = user.lastName + " " + user.firstName);
     }, error => {
       console.error('Could not load users:', error);
     });
@@ -172,27 +174,27 @@ export class AddEditBookingComponent implements OnInit {
 
   async save() {
     const formValues = this.bookingForm.value;
-    const formData: BookingDTOWithNames  = this.bookingForm.getRawValue();
+    const formData: BookingDTOWithNames = this.bookingForm.getRawValue();
     const timeFrom = formValues.bookingTimeFrom;
     const timeTo = formValues.bookingTimeTo;
 
-    let anymal = this.animals.filter(a => a.animalId == formData.animalId);
-      let hotelSpace = this.hotelSpaces.filter(h => h.hotelSpaceId == formData.hotelSpaceId)
-      let anymalTypeName = this.animalTypes.filter(t => t.animalTypeId == hotelSpace[0].animalTypeId)
-      if (formData != null && anymal[0].animalTypeId != hotelSpace[0].animalTypeId) {
-        this.error = 'The Room is only for ' + anymalTypeName[0].description + '\'s';
-      } else if (timeFrom > timeTo) {
-        this.error = 'The time To is incorrect';
-      } else if (this.bookingForm.valid) {
-        const formattedBookingDateFrom = moment(formValues.bookingDateFrom).format('YYYY-MM-DD') + 'T' + formValues.bookingTimeFrom + moment(formValues.bookingDateFrom).format('ZZ'); 
-        const formattedBookingDateTo = moment(formValues.bookingDateTo).format('YYYY-MM-DD') + 'T' + formValues.bookingTimeTo + moment(formValues.bookingDateTo).format('ZZ');; 
+    let anymal = this.animals.filter(a => a.id == formData.animalId);
+    let hotelSpace = this.hotelSpaces.filter(h => h.hotelSpaceId == formData.hotelSpaceId)
+    let anymalTypeName = this.animalTypes.filter(t => t.id == hotelSpace[0].animalTypeId)
+    if (formData != null && anymal[0].animalTypeId != hotelSpace[0].animalTypeId) {
+      this.error = 'The Room is only for ' + anymalTypeName[0].description + '\'s';
+    } else if (timeFrom > timeTo) {
+      this.error = 'The time To is incorrect';
+    } else if (this.bookingForm.valid) {
+      const formattedBookingDateFrom = moment(formValues.bookingDateFrom).format('YYYY-MM-DD') + 'T' + formValues.bookingTimeFrom + moment(formValues.bookingDateFrom).format('ZZ');
+      const formattedBookingDateTo = moment(formValues.bookingDateTo).format('YYYY-MM-DD') + 'T' + formValues.bookingTimeTo + moment(formValues.bookingDateTo).format('ZZ');;
 
-        const bookingDataToSend: AddBookingDTO = {
-            bookingDateFrom: moment(formattedBookingDateFrom).toDate(),
-            bookingDateTo: moment(formattedBookingDateTo).toDate(),
-            userId: formData.userId,
-            hotelSpaceId: formData.hotelSpaceId,
-            animalId: formData.animalId
+      const bookingDataToSend: AddBookingDTO = {
+        bookingDateFrom: moment(formattedBookingDateFrom).toDate(),
+        bookingDateTo: moment(formattedBookingDateTo).toDate(),
+        userId: formData.userId,
+        hotelSpaceId: formData.hotelSpaceId,
+        animalId: formData.animalId
       };
       if (this.bookingId != null) {
         await this.updateBooking(bookingDataToSend);
@@ -206,17 +208,17 @@ export class AddEditBookingComponent implements OnInit {
     } else {
       this.error = 'Form is not valid';
     }
-}
+  }
 
   validationToSave(): boolean {
     return !this.bookingForm.valid;
-    }
+  }
 
   cancel() {
     this.dialogRef.close(false);
   }
 
-  fillForm(booking: BookingDTOWithNames): void{
+  fillForm(booking: BookingDTOWithNames): void {
     this.bookingForm.setValue({
       bookingId: booking.bookingId,
       bookingDateFrom: moment(booking.bookingDateFrom).format('YYYY-MM-DD'),
@@ -250,10 +252,9 @@ export class AddEditBookingComponent implements OnInit {
       return false;
     }
   }
-  
-  
-  dateFormat(data: Date): string
-  {
+
+
+  dateFormat(data: Date): string {
     return dateFormat(data);
   }
 }

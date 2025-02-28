@@ -19,27 +19,27 @@ export class AddAnimalComponent implements OnInit {
   animalTypes: AnimalTypeDTO[] = [];
   animalTypeNames: { [key: number]: string } = {};
   isEdit: boolean;
-  
-  constructor( 
-    private fb: FormBuilder, 
+
+  constructor(
+    private fb: FormBuilder,
     private dialogRef: MatDialogRef<AddClientComponent>,
     private http: HttpClient,
     private readonly config: ConfigurationService,
-    @Inject(MAT_DIALOG_DATA) public data: { animalId: number}) {
-      this.animalId = data.animalId == null ? null : data.animalId;
-      this.isEdit = this.animalId==null ? false : true;
-     }
+    @Inject(MAT_DIALOG_DATA) public data: { animalId: number }) {
+    this.animalId = data.animalId == null ? null : data.animalId;
+    this.isEdit = this.animalId == null ? false : true;
+  }
 
   ngOnInit(): void {
-  this.loadAnimalTypes();
-  this.loadAnimals(this.animalId);
-  this.initializeForm();
+    this.loadAnimalTypes();
+    this.loadAnimals(this.animalId);
+    this.initializeForm();
   }
 
   loadAnimals(animalId: number | null) {
-    if (animalId != null){
+    if (animalId != null) {
       this.http.get<AnimalDTO>(`${this.config.apiUrl}/api/animals/${animalId}`).subscribe(
-       (animal) => {
+        (animal) => {
           const animalWithTypeName: AnimalDTOWithAnimalTypeName = {
             ...animal,
             animalTypename: this.animalTypeNames[animal.animalTypeId] || 'Type not found'
@@ -49,14 +49,15 @@ export class AddAnimalComponent implements OnInit {
         },
         error => {
           console.error('Could not load animals:', error);
-        });}
+        });
+    }
   }
 
-   loadAnimalTypes() {
-     this.http.get<AnimalTypeDTO[]>(`${this.config.apiUrl}/api/animaltypes`).subscribe(types => {
+  loadAnimalTypes() {
+    this.http.get<AnimalTypeDTO[]>(`${this.config.apiUrl}/api/animaltypes`).subscribe(types => {
       this.animalTypes = types;
       types.forEach(
-        type => this.animalTypeNames[type.animalTypeId] = type.description);
+        type => this.animalTypeNames[type.id] = type.description);
     }, error => {
       console.error('Could not load animal types:', error);
     });
@@ -64,13 +65,13 @@ export class AddAnimalComponent implements OnInit {
 
   private async saveAnimal(animal: AddAnimalDTO): Promise<void> {
     const url = `${this.config.apiUrl}/api/animals`;
-      this.http.post<AddAnimalDTO>(url, animal, { }).toPromise().then(
-        () => this.dialogRef.close(true),
-        (error) => {
-          this.error = error.message;
-          console.error("Failed to save new animal", error);
-        }
-      );
+    this.http.post<AddAnimalDTO>(url, animal, {}).toPromise().then(
+      () => this.dialogRef.close(true),
+      (error) => {
+        this.error = error.message;
+        console.error("Failed to save new animal", error);
+      }
+    );
   }
 
   private async updateAnimal(animal: AddAnimalDTO) {
@@ -86,7 +87,7 @@ export class AddAnimalComponent implements OnInit {
 
   async save() {
     if (this.animalForm.valid) {
-      const formData: AnimalDTOWithAnimalTypeName  = this.animalForm.getRawValue();
+      const formData: AnimalDTOWithAnimalTypeName = this.animalForm.getRawValue();
       const animalDataToSend: AddAnimalDTO = {
         name: formData.animalTypename,
         animalTypeId: formData.animalTypeId,
@@ -102,10 +103,10 @@ export class AddAnimalComponent implements OnInit {
       this.error = 'Form is not valid';
       console.log('Form is not valid');
     }
-}
+  }
 
   validationToSave(): boolean {
-  return !this.animalForm.valid;
+    return !this.animalForm.valid;
   }
 
   cancel() {
@@ -119,8 +120,8 @@ export class AddAnimalComponent implements OnInit {
       animalTypeId: ['', [Validators.required]]
     });
   }
-  
-  fillForm(animal: AnimalDTOWithAnimalTypeName): void{
+
+  fillForm(animal: AnimalDTOWithAnimalTypeName): void {
     this.animalForm.setValue({
       clientId: animal.clientId,
       animalTypename: animal.name,

@@ -34,10 +34,10 @@ export class AddEditHotelSpaceComponent implements OnInit {
       spaceName: ['', Validators.required],
       totalCapacity: [0, [Validators.required, Validators.min(1)]],
       animalTypeId: ['', [Validators.required]],
-      createdById: [{value:'',disabled: true},],
-      createdDate: [{value:'',disabled: true},],
-      lastModifiedById: [{value:'',disabled: true},],
-      lastModifiedDate: [{value:'',disabled: true},],
+      createdById: [{ value: '', disabled: true },],
+      createdDate: [{ value: '', disabled: true },],
+      lastModifiedById: [{ value: '', disabled: true },],
+      lastModifiedDate: [{ value: '', disabled: true },],
     });
 
     this.hotelSpaceId = data?.hotelSpaceIds == null ? null : data.hotelSpaceIds;
@@ -54,26 +54,27 @@ export class AddEditHotelSpaceComponent implements OnInit {
 
   private async updateHotelSpace(hotelSpace: AddHotelSpaceDTO) {
     const url = `${this.config.apiUrl}/api/hotelspaces/${this.hotelSpaceId}`;
-  this.http.put<AddHotelSpaceDTO>(url, hotelSpace).toPromise().then(
-    () => this.dialogRef.close('refresh'),
-    (error) => {
-      this.error = error.message;
-      console.error("Failed to update hotelspaces", error);
-    }
-  );}
+    this.http.put<AddHotelSpaceDTO>(url, hotelSpace).toPromise().then(
+      () => this.dialogRef.close('refresh'),
+      (error) => {
+        this.error = error.message;
+        console.error("Failed to update hotelspaces", error);
+      }
+    );
+  }
 
   private async saveHotelSpace(hotelSpace: AddHotelSpaceDTO) {
     const url = `${this.config.apiUrl}/api/hotelspaces`;
-      this.http.post<AddHotelSpaceDTO>(url, hotelSpace, { }).toPromise().then(
-        () => this.dialogRef.close('refresh'),
-        (error) => {
-          this.error = error.message;
-          console.error("Failed to save new hotelspace", error);
-        }
-      );
+    this.http.post<AddHotelSpaceDTO>(url, hotelSpace, {}).toPromise().then(
+      () => this.dialogRef.close('refresh'),
+      (error) => {
+        this.error = error.message;
+        console.error("Failed to save new hotelspace", error);
+      }
+    );
   }
 
-  loadHotelSpace(hotelSpaceId: number | null): void { 
+  loadHotelSpace(hotelSpaceId: number | null): void {
     this.http.get<HotelSpaceDTO>(`${this.config.apiUrl}/api/hotelspaces/${hotelSpaceId}`).subscribe(data => {
       const hotelSpaceDTOWithAnimalTypeName: HotelSpaceDTOWithAnimalTypeName = {
         ...data,
@@ -81,24 +82,24 @@ export class AddEditHotelSpaceComponent implements OnInit {
       };
       this.hotelSpaceData = hotelSpaceDTOWithAnimalTypeName;
       this.fillForm(this.hotelSpaceData);
-  }, error => {
-    console.error('Could not load hotel spaces:', error);
-  });
+    }, error => {
+      console.error('Could not load hotel spaces:', error);
+    });
   }
-  
+
   loadAnimalTypes() {
     this.http.get<AnimalTypeDTO[]>(`${this.config.apiUrl}/api/animaltypes`).subscribe(types => {
-     this.animalTypes = types;
-     types.forEach(
-       type => this.animalTypeNames[type.animalTypeId] = type.description);
-   }, error => {
-     console.error('Could not load animal types:', error);
-   });
- }
+      this.animalTypes = types;
+      types.forEach(
+        type => this.animalTypeNames[type.id] = type.description);
+    }, error => {
+      console.error('Could not load animal types:', error);
+    });
+  }
 
   async save(): Promise<void> {
     if (this.hotelSpaceForm.valid) {
-      const formData: HotelSpaceDTOWithAnimalTypeName  = this.hotelSpaceForm.getRawValue();
+      const formData: HotelSpaceDTOWithAnimalTypeName = this.hotelSpaceForm.getRawValue();
       const hotelSpaceDataToSend: AddHotelSpaceDTO = {
         ...formData,
         /*hotelName: formData.hotelName,
@@ -107,7 +108,7 @@ export class AddEditHotelSpaceComponent implements OnInit {
         animalTypeId: formData.animalTypeId,*/
         createdById: Number(formData.createdById) != 0 ? Number(formData.createdById) : Number(this.userId),
         lastModifiedById: Number(this.userId),
-        createdDate: formData.createdDate ? new Date(formData.createdDate): new Date(),
+        createdDate: formData.createdDate ? new Date(formData.createdDate) : new Date(),
         lastModifiedDate: new Date()
       };
       if (this.hotelSpaceId != null) {
@@ -131,7 +132,7 @@ export class AddEditHotelSpaceComponent implements OnInit {
     return !this.hotelSpaceForm.valid;
   }
 
-  fillForm(hotelSpace: HotelSpaceDTOWithAnimalTypeName): void{
+  fillForm(hotelSpace: HotelSpaceDTOWithAnimalTypeName): void {
     this.hotelSpaceForm.setValue({
       hotelName: hotelSpace.hotelName,
       spaceName: hotelSpace.spaceName,

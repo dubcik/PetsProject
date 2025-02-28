@@ -2,58 +2,46 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PetsProject.AbstractPersistence.Dtos;
-using PetsProject.Core.Services;
 using PetsProject.Server.Commands.UserCommands;
+using PetsProject.Server.Controllers;
+using PetsProject.Server.Dto;
 using PetsProject.Server.Query.UserQuery;
 
 namespace PetsProject.Server.UsersController
 {
     [Route("api/users")]
     [ApiController]
-    public class UsersController : ControllerBase
+    public class UsersController : BaseController
     {
-        private readonly IMediator _mediator;
-
-        public UsersController(IMediator mediator)
-        {
-            _mediator = mediator;
-        }
+        public UsersController(IMediator mediator) : base(mediator) { }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetUsers()
+        public async Task<ActionResult<ApiResponse<IEnumerable<UserDto>?>>> GetUsers() 
         {
-            var response = await _mediator.Send(new GetUsersQuery());
-            return Ok(response);
+            var users = await _mediator.Send(new GetUsersQuery());
+
+            return ResponseQuery(users);
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<UserDto>> GetUser(int id)
+        public async Task<ActionResult<ApiResponse<UserDto?>>> GetUser(int id)
         {
-            var response = await _mediator.Send(new GetUserByIdQuery(id));
+            var user = await _mediator.Send(new GetUserByIdQuery(id));
 
-            if (response == null)
-            {
-                return NotFound();
-            }
-
-            return Ok(response);
+            return ResponseQuery(user);
         }
 
         [HttpPost]
-        public async Task<ActionResult> PostUser(AddUserDto user)
+        public async Task<ActionResult<ApiResponse<bool>>> PostUser(AddUserDto user)
         {
-            var response = await _mediator.Send(new AddUserCommand(user));
-            if (response)
-            {
-                return BadRequest("Failed: User exist");
-            }
+            var result = await _mediator.Send(new AddUserCommand(user));
 
-            return Ok();
+            return ResponseCommand(result);
         }
 
         [HttpPut("{id}")]
         [Authorize(Roles = "Manager,Admin")]
-        public async Task<IActionResult> PutUser(long id, AddUserDto user)
+        public async Task<ActionResult<ApiResponse<bool>>> PutUser(long id, AddUserDto user)
         {
             UpdateUserDto updateUserDto = new()
             {
@@ -69,26 +57,18 @@ namespace PetsProject.Server.UsersController
                 RoleId = user.RoleId,
             };
 
-            var response = await _mediator.Send(new UpdateUserCommand(updateUserDto));
-            if (response)
-            {
-                return BadRequest("Failed: User does not exist");
-            }
+            var result = await _mediator.Send(new UpdateUserCommand(updateUserDto));
 
-            return Ok();
+            return ResponseCommand(result);
         }
 
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteUser(int id)
+        public async Task<ActionResult<ApiResponse<bool>>> DeleteUser(int id)
         {
-            var response = await _mediator.Send(new DeleteUserCommand(id));
-            if (!response)
-            {
-                return NotFound();
-            }
+            var result = await _mediator.Send(new DeleteUserCommand(id));
 
-            return Ok();
+            return ResponseCommand(result);
         }
     }
 }

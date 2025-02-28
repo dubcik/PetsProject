@@ -12,12 +12,12 @@ import dateFormat from "dateformat";
   styleUrls: ['./home.component.css']
 })
 export class HomeComponent implements OnInit {
-  public clients: ClientDTO [] = [];
-  public pets: AnimalDTO [] = [];
-  public petsTypes: AnimalTypeDTO [] = [];
-  public hotels: HotelDTO [] = [];
-  public hotelSpaces: HotelSpaceDTO [] = [];
-  public bookings: BookingDTOWithNames [] = [];
+  public clients: ClientDTO[] = [];
+  public pets: AnimalDTO[] = [];
+  public petsTypes: AnimalTypeDTO[] = [];
+  public hotels: HotelDTO[] = [];
+  public hotelSpaces: HotelSpaceDTO[] = [];
+  public bookings: BookingDTOWithNames[] = [];
   animals: AnimalDTO[] = [];
   users: UserDTO[] = [];
 
@@ -27,24 +27,24 @@ export class HomeComponent implements OnInit {
   userNames: { [key: number]: string } = {};
 
   currentMonth: Date = new Date();
-  dayNames: string[] = [ 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  dayNames: string[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   constructor(
     private http: HttpClient,
     private readonly config: ConfigurationService,
-    private router: Router ) {}
+    private router: Router) { }
 
 
   async ngOnInit() {
     this.getClients();
     this.getHotels();
 
-   await Promise.all([
-    this.loadAnimals(),
-    this.loadUsers(),
-    this.loadHotelSpaces()
-  ]);
-  
+    await Promise.all([
+      this.loadAnimals(),
+      this.loadUsers(),
+      this.loadHotelSpaces()
+    ]);
+
     await this.loadBookings();
     this.loadMonth(this.currentMonth);
   }
@@ -64,8 +64,8 @@ export class HomeComponent implements OnInit {
       const startOfMonth = new Date();
       startOfMonth.setDate(1);  // Set to the first of the current month
       startOfMonth.setHours(0, 0, 0, 0);  // Reset time to the very start of the day
-  
-      this.clients = clients.filter(client => 
+
+      this.clients = clients.filter(client =>
         new Date(client.createdDate) >= startOfMonth);
     });
     /*this.http.get<ClientDTO[]>(this.config.apiUrl+'/api/clients').subscribe(
@@ -80,25 +80,24 @@ export class HomeComponent implements OnInit {
   }
 
   getHotels() {
-    this.http.get<HotelDTO[]>(this.config.apiUrl+'/api/hotels').subscribe(
+    this.http.get<HotelDTO[]>(this.config.apiUrl + '/api/hotels').subscribe(
       (hotels) => {
         this.hotels = hotels;
       });
   }
 
- /* getHotelSpaces() {
-    this.http.get<HotelSpaceDTO[]>(this.config.apiUrl+'/api/hotelspaces').subscribe(
-      (hotelspaces) => {
-        this.hotelSpaces = hotelspaces;
-      });
-  }*/
-  
+  /* getHotelSpaces() {
+     this.http.get<HotelSpaceDTO[]>(this.config.apiUrl+'/api/hotelspaces').subscribe(
+       (hotelspaces) => {
+         this.hotelSpaces = hotelspaces;
+       });
+   }*/
+
   goHome(): void {
     this.router.navigate(['/home']);
   }
-  
-  dateFormat(data: Date|undefined): string
-  {
+
+  dateFormat(data: Date | undefined): string {
     return dateFormat(data);
   }
 
@@ -106,7 +105,7 @@ export class HomeComponent implements OnInit {
     const startOfMonth = new Date(date.getFullYear(), date.getMonth(), 1);
     const endOfMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0);
     const daysInMonth = endOfMonth.getDate();
-    const startDayOfWeek = startOfMonth.getDay()-1;
+    const startDayOfWeek = startOfMonth.getDay() - 1;
 
     this.monthDays = [];
 
@@ -131,7 +130,7 @@ export class HomeComponent implements OnInit {
 
       if (bookingStartWithinMonth || bookingEndWithinMonth) {
         this.monthDays.forEach(monthDay => {
-          
+
           if (monthDay.date && bookingStart <= monthDay.date && monthDay.date <= bookingEnd) {
             monthDay.bookings.push(booking);
 
@@ -158,27 +157,27 @@ export class HomeComponent implements OnInit {
   }
 
   calculateSpanWidth(booking: BookingDTOWithNames): string {
-  const start = new Date(booking.bookingDateFrom).getTime();
-  const end = new Date(booking.bookingDateTo).getTime();
-  const spanDays = (end - start) / (1000 * 3600 * 24) + 1; // Plus one to include the end day
-  const spanWidth = spanDays * 14.2857; // Adjust the width (100px here) as per your calendar's cell width
-  return `${spanWidth}px`;
-}
+    const start = new Date(booking.bookingDateFrom).getTime();
+    const end = new Date(booking.bookingDateTo).getTime();
+    const spanDays = (end - start) / (1000 * 3600 * 24) + 1; // Plus one to include the end day
+    const spanWidth = spanDays * 14.2857; // Adjust the width (100px here) as per your calendar's cell width
+    return `${spanWidth}px`;
+  }
 
-getTooltipText(booking: BookingDTOWithNames) : string {
-  const formatDate = (date: Date): string => {
-    const day = date.getDate().toString().padStart(2, '0');
-    const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Months are zero-based
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
-  };
+  getTooltipText(booking: BookingDTOWithNames): string {
+    const formatDate = (date: Date): string => {
+      const day = date.getDate().toString().padStart(2, '0');
+      const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Months are zero-based
+      const year = date.getFullYear();
+      return `${day}/${month}/${year}`;
+    };
 
-  const bookingStartFormatted = formatDate(new Date(booking.bookingDateFrom));
-  const bookingEndFormatted = formatDate(new Date(booking.bookingDateTo));
+    const bookingStartFormatted = formatDate(new Date(booking.bookingDateFrom));
+    const bookingEndFormatted = formatDate(new Date(booking.bookingDateTo));
 
-  return `${booking.animalName}\n${bookingStartFormatted} - ${bookingEndFormatted}\n${booking.hotelSpaceName}`;
-}
-  
+    return `${booking.animalName}\n${bookingStartFormatted} - ${bookingEndFormatted}\n${booking.hotelSpaceName}`;
+  }
+
 
   /*getBookingsForDay(date: Date): BookingDTOWithNames[] {
     const dateString = date.toISOString().split('T')[0];
@@ -200,37 +199,37 @@ getTooltipText(booking: BookingDTOWithNames) : string {
           const bookingDateTo = new Date(b.bookingDateTo);
           return bookingDateTo >= startOfMonth && bookingDateTo < endOfMonth;
         });
-    this.bookings = this.mapBookingsWithNames(filteredBooking);
-    console.log(this.bookings);
-    this.loadMonth(this.currentMonth);
-  }, error => {
-    console.error('Could not load bookings:', error);
-  });
+        this.bookings = this.mapBookingsWithNames(filteredBooking);
+        console.log(this.bookings);
+        this.loadMonth(this.currentMonth);
+      }, error => {
+        console.error('Could not load bookings:', error);
+      });
   }
-  
+
   async loadAnimals(): Promise<boolean> {
     await this.http.get<AnimalDTO[]>(`${this.config.apiUrl}/api/animals`).subscribe(data => {
       this.animals = data;
       data.forEach(
-        animal => this.animalNames[animal.animalId] = animal.name);
+        animal => this.animalNames[animal.id] = animal.name);
     }, error => {
       console.error('Could not load animals:', error);
     });
     return true;
   }
 
-  async loadUsers(): Promise<boolean>  {
+  async loadUsers(): Promise<boolean> {
     await this.http.get<UserDTO[]>(`${this.config.apiUrl}/api/users`).subscribe(data => {
       this.users = data;
       data.forEach(
-        user => this.userNames[user.userId] = user.lastName+" "+user.firstName);
+        user => this.userNames[user.userId] = user.lastName + " " + user.firstName);
     }, error => {
       console.error('Could not load users:', error);
     });
     return true;
   }
 
-  async loadHotelSpaces(): Promise<boolean>  {
+  async loadHotelSpaces(): Promise<boolean> {
     await this.http.get<HotelSpaceDTO[]>(`${this.config.apiUrl}/api/hotelspaces`).subscribe(data => {
       this.hotelSpaces = data;
       data.forEach(
@@ -240,8 +239,8 @@ getTooltipText(booking: BookingDTOWithNames) : string {
     });
     return true;
   }
-  
-  
+
+
   private mapBookingsWithNames(bookings: BookingDTO[]): BookingDTOWithNames[] {
     return bookings.map(booking => ({
       ...booking,

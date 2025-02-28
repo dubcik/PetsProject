@@ -6,14 +6,19 @@ namespace PetsProject.Server.Query.Token
     {
         private static readonly ConcurrentDictionary<string, DateTime> _blacklist = new ConcurrentDictionary<string, DateTime>();
 
-        public static bool IsTokenBlacklisted(string tokenId)
+        public static bool IsTokenBlacklisted(string? tokenId)
         {
+            if (tokenId == null)
+            {
+                return false;
+            }
             return _blacklist.ContainsKey(tokenId);
         }
 
-        public static void BlacklistToken(string tokenId, DateTime expiration)
+        public static Task BlacklistTokenAsync(string tokenId, DateTime expiration)
         {
-            _blacklist.TryAdd(tokenId, expiration);
+            _blacklist.TryAdd(tokenId, expiration); 
+            return Task.CompletedTask;
         }
 
         public static void CleanupExpiredTokens()

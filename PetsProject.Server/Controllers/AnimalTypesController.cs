@@ -3,60 +3,45 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PetsProject.AbstractPersistence.Dtos;
 using PetsProject.Server.Commands.AnimalTypeCommands;
+using PetsProject.Server.Controllers;
+using PetsProject.Server.Dto;
 using PetsProject.Server.Query.AnimalTypeQuery;
 
 namespace PetsProject.Server.AnimalTypesController
 {
     [Route("api/animaltypes")]
     [ApiController]
-    public class AnimalTypesController : ControllerBase
+    public class AnimalTypesController : BaseController
     {
-        private readonly IMediator _mediator;
-        public AnimalTypesController(IMediator mediator)
-        {
-            _mediator = mediator;
-        }
+        public AnimalTypesController(IMediator mediator) : base(mediator) { }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<AnimalTypeDto>>> GetAnimalTypes()
+        public async Task<ActionResult<ApiResponse<IEnumerable<AnimalTypeDto>?>>> GetAnimalTypes()
         {
             var animalTypes = await _mediator.Send(new GetAnimalTypesQuery());
 
-            return Ok(animalTypes);
+            return ResponseQuery(animalTypes);
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<AnimalTypeDto>> GetAnimalType(int id)
+        public async Task<ActionResult<ApiResponse<AnimalTypeDto?>>> GetAnimalType(int id)
         {
-
             var animalTypes = await _mediator.Send(new GetAnimalTypeByIdQuery(id));
-
-            if (animalTypes == null)
-            {
-                return NotFound();
-            }
-            else
-            {
-                return Ok(animalTypes);
-            }
+            return ResponseQuery(animalTypes);
         }
 
         [HttpPost]
         [Authorize(Roles = "Manager,Admin")]
-        public async Task<ActionResult> PostAnimalType(AddAnimalTypeDto animalType)
+        public async Task<ActionResult<ApiResponse<bool>>> PostAnimalType(AddAnimalTypeDto animalType)
         {
             var result = await _mediator.Send(new AddAnimalTypeCommand(animalType));
-            if (result)
-            {
-                return BadRequest("Failed: UpdateBookingDto does does not exist");
-            }
 
-            return Ok();
+            return ResponseCommand(result);
         }
 
         [HttpPut("{id}")]
         [Authorize(Roles = "Manager,Admin")]
-        public async Task<IActionResult> PutAnimalType(long id, AddAnimalTypeDto animalType)
+        public async Task<ActionResult<ApiResponse<bool>>> PutAnimalType(long id, AddAnimalTypeDto animalType)
         {
             UpdateAnimalTypeDto updateAnimalTypeDto = new()
             {
@@ -65,26 +50,17 @@ namespace PetsProject.Server.AnimalTypesController
             };
 
             var result = await _mediator.Send(new UpdateAnimalTypeCommand(updateAnimalTypeDto));
-            if (result)
-            {
-                return BadRequest("Failed: UpdateBookingDto does does not exist");
-            }
 
-            return Ok();
+            return ResponseCommand(result);
         }
 
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteAnimalType(int id)
+        public async Task<ActionResult<ApiResponse<bool>>> DeleteAnimalType(int id)
         {
             var result = await _mediator.Send(new DeleteAnimalTypeCommand(id));
 
-            if (!result)
-            {
-                return NotFound();
-            }
-
-            return Ok();
+            return ResponseCommand(result);
         }
     }
 }

@@ -16,7 +16,7 @@ import dateFormat, { masks } from "dateformat";
   styleUrls: ['./booking.component.css']
 })
 export class BookingComponent implements OnInit, AfterViewInit {
-  
+
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   bookings = new MatTableDataSource<BookingDTOWithNames>();
   isAdmin: boolean = false;
@@ -24,32 +24,32 @@ export class BookingComponent implements OnInit, AfterViewInit {
   animals: AnimalDTO[] = [];
   hotelSpaces: HotelSpaceDTO[] = [];
   users: UserDTO[] = [];
-  today= new Date();
+  today = new Date();
   todayLocal = '';
   history: boolean = false;
-    
+
   animalNames: { [key: number]: string } = {};
   hotelSpaceNames: { [key: number]: string } = {};
   userNames: { [key: number]: string } = {};
-  constructor( 
+  constructor(
     private http: HttpClient,
     private config: ConfigurationService,
     private dialog: MatDialog,
-    private authService: AuthService) { 
-      this.authService.currentUserValue.role === 'Admin' ? this.isAdmin = true : this.isAdmin = false;
-    }
+    private authService: AuthService) {
+    this.authService.currentUserValue.role === 'Admin' ? this.isAdmin = true : this.isAdmin = false;
+  }
 
   async ngOnInit(): Promise<void> {
     await this.initializeData();
   }
-  
+
   async initializeData(): Promise<void> {
-    
-   await Promise.all([
-    this.loadAnimals(),
-    this.loadUsers(),
-    this.loadHotelSpaces()
-  ]);
+
+    await Promise.all([
+      this.loadAnimals(),
+      this.loadUsers(),
+      this.loadHotelSpaces()
+    ]);
 
     await this.loadBookings();
   }
@@ -57,15 +57,14 @@ export class BookingComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
     this.bookings.paginator = this.paginator;
   }
-  
-  async loadBookings(history: boolean = false) { 
+
+  async loadBookings(history: boolean = false) {
     this.history = history;
     await this.http.get<BookingDTO[]>(`${this.config.apiUrl}/api/booking`).subscribe(
       bookings => {
-        let filteredBooking = bookings.filter(b => 
-          {
-            return new Date(b.bookingDateTo) >= new Date();
-          }
+        let filteredBooking = bookings.filter(b => {
+          return new Date(b.bookingDateTo) >= new Date();
+        }
         );
         let validBookings = history ? bookings : filteredBooking;
         console.log(validBookings);
@@ -77,18 +76,18 @@ export class BookingComponent implements OnInit, AfterViewInit {
           bookingDateFrom: booking.bookingDateFrom,
           bookingDateTo: booking.bookingDateTo,
         }));
-    this.bookings.data = bookingWithNames;
-    this.bookings.paginator = this.paginator;
-  }, error => {
-    console.error('Could not load bookings:', error);
-  });
+        this.bookings.data = bookingWithNames;
+        this.bookings.paginator = this.paginator;
+      }, error => {
+        console.error('Could not load bookings:', error);
+      });
   }
-  
+
   async loadAnimals() {
     await this.http.get<AnimalDTO[]>(`${this.config.apiUrl}/api/animals`).subscribe(data => {
       this.animals = data;
       data.forEach(
-        animal => this.animalNames[animal.animalId] = animal.name);
+        animal => this.animalNames[animal.id] = animal.name);
     }, error => {
       console.error('Could not load animals:', error);
     });
@@ -98,7 +97,7 @@ export class BookingComponent implements OnInit, AfterViewInit {
     await this.http.get<UserDTO[]>(`${this.config.apiUrl}/api/users`).subscribe(data => {
       this.users = data;
       data.forEach(
-        user => this.userNames[user.userId] = user.lastName+" "+user.firstName);
+        user => this.userNames[user.userId] = user.lastName + " " + user.firstName);
     }, error => {
       console.error('Could not load users:', error);
     });
@@ -117,39 +116,41 @@ export class BookingComponent implements OnInit, AfterViewInit {
 
   addBooking() {
     const dialogRef = this.dialog.open(AddEditBookingComponent, {
-    width: '300px',
-    data: { animalId: null }
-  });
-  dialogRef.afterClosed().subscribe(
-    result => {
-      this.reloadIfNeeded(result);
+      width: '300px',
+      data: { animalId: null }
     });
+    dialogRef.afterClosed().subscribe(
+      result => {
+        this.reloadIfNeeded(result);
+      });
   }
 
   editBooking(Id: number) {
     const dialogRef = this.dialog.open(AddEditBookingComponent, {
-    width: '300px',
-    data: { bookingId: Id }
-  });
-  dialogRef.afterClosed().subscribe(
-    result => {
-      this.reloadIfNeeded(result);
-    });}
+      width: '300px',
+      data: { bookingId: Id }
+    });
+    dialogRef.afterClosed().subscribe(
+      result => {
+        this.reloadIfNeeded(result);
+      });
+  }
 
   deleteBooking(booking: BookingDTO, close: boolean) {
     const dialogRef = this.dialog.open(DeleteCloseBookingComponent, {
-    width: '300px',
-    data: { 
-      selectedBooking: booking,
-      isClose: close 
-    }
-  });
-  dialogRef.afterClosed().subscribe(
-    result => {
-      this.reloadIfNeeded(result);
-    });}
+      width: '300px',
+      data: {
+        selectedBooking: booking,
+        isClose: close
+      }
+    });
+    dialogRef.afterClosed().subscribe(
+      result => {
+        this.reloadIfNeeded(result);
+      });
+  }
 
-  
+
   private reloadIfNeeded(result: any) {
     switch (result) {
       case true:
@@ -165,14 +166,13 @@ export class BookingComponent implements OnInit, AfterViewInit {
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.bookings.filter = filterValue.trim().toLowerCase();
-  
+
     if (this.bookings.paginator) {
       this.bookings.paginator.firstPage();
     }
   }
 
-  dateFormat(data: Date): string
-  {
+  dateFormat(data: Date): string {
     return dateFormat(data);
   }
 }

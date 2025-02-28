@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PetsProject.AbstractPersistence.Dtos;
 using PetsProject.Server.Commands.ClientCommands;
+using PetsProject.Server.Controllers;
+using PetsProject.Server.Dto;
 using PetsProject.Server.Query.ClientQuery;
 
 
@@ -10,54 +12,39 @@ namespace PetsProject.Server.ClientsController
 {
     [Route("api/clients")]
     [ApiController]
-    public class ClientsController : ControllerBase
+    public class ClientsController : BaseController
     {
-        private readonly IMediator _mediator;
-
-        public ClientsController(IMediator mediator)
-        {
-            _mediator = mediator;
-        }
+        public ClientsController(IMediator mediator) : base(mediator) { }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ClientDto>>> GetClients()
+        public async Task<ActionResult<ApiResponse<IEnumerable<ClientDto>?>>> GetClients() 
         {
             var clients = await _mediator.Send(new GetClientsQuery());
-            return Ok(clients);
+
+            return ResponseQuery(clients);
         }
 
         [HttpGet("{id}")]
         [Authorize(Roles = "Manager,Admin")]
-        public async Task<ActionResult<ClientDto>> GetClient(int id)
+        public async Task<ActionResult<ApiResponse<ClientDto?>>> GetClient(int id) 
         {
             var client = await _mediator.Send(new GetClientByIdQuery(id));
 
-            if (client == null)
-            {
-                return NotFound();
-            }
-            else
-            {
-                return Ok(client);
-            }
+            return ResponseQuery(client);
         }
 
         [HttpPost]
         [Authorize(Roles = "Manager,Admin")]
-        public async Task<ActionResult<ClientDto>> PostClient(AddClientDto client)
+        public async Task<ActionResult<ApiResponse<bool>>> PostClient(AddClientDto client)
         {
-            var response = await _mediator.Send(new AddClientCommand(client));
-            if (response)
-            {
-                return BadRequest("Failed: Client exist");
-            }
+            var result = await _mediator.Send(new AddClientCommand(client));
 
-            return Ok();
+            return ResponseCommand(result);
         }
 
         [HttpPut("{id}")]
         [Authorize(Roles = "Manager,Admin")]
-        public async Task<IActionResult> PutClient(long id, AddClientDto ClientDto)
+        public async Task<ActionResult<ApiResponse<bool>>> PutClient(long id, AddClientDto ClientDto)
         {
 
             UpdateClientDto updateDto = new()
@@ -72,28 +59,18 @@ namespace PetsProject.Server.ClientsController
                 Address = ClientDto.Address
             };
 
-            var response = await _mediator.Send(new UpdateClientCommand(updateDto));
+            var result = await _mediator.Send(new UpdateClientCommand(updateDto));
 
-            if (response)
-            {
-                return BadRequest("Failed: Client not exist");
-            }
-
-            return Ok();
+            return ResponseCommand(result);
         }
 
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteClient(int id)
+        public async Task<ActionResult<ApiResponse<bool>>> DeleteClient(int id)
         {
-            var response = await _mediator.Send(new DeleteClientCommand(id));
+            var result = await _mediator.Send(new DeleteClientCommand(id));
 
-            if (!response)
-            {
-                return NotFound();
-            }
-
-            return Ok();
+            return ResponseCommand(result);
         }
     }
 }

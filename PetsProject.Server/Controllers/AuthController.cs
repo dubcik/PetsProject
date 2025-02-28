@@ -1,6 +1,9 @@
-﻿using Microsoft.AspNetCore.Authentication;
+﻿using MediatR;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Mvc;
+using PetsProject.Server.Controllers;
+using PetsProject.Server.Dto;
 using PetsProject.Server.Query.LoginQuery;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -9,14 +12,13 @@ namespace PetsProject.Server.AuthController
 {
     [Route("api/auth")]
     [ApiController]
-    public class AuthController : ControllerBase
+    public class AuthController : BaseController
     {
         private readonly ILogin _loginService;
-        //private readonly UserManager<IdentityUser> _userManager;
+        // private readonly UserManager<IdentityUser> _userManager;
         // private readonly SignInManager<IdentityUser> _signInManager;
 
-
-        public AuthController(ILogin loginService)
+        public AuthController(ILogin loginService, IMediator mediator) : base(mediator)
         //UserManager<IdentityUser> userManager, 
         //SignInManager<IdentityUser> signInManager)
         {
@@ -63,6 +65,10 @@ namespace PetsProject.Server.AuthController
                 { });
             // var claimsReserv = result.Principal.Claims.Select(claim => new Claim(claim.Type, claim.Value)).ToList();
 
+            if (claims == null)
+            {
+                return BadRequest("Claims not found");
+            }
 
             var emailClaim = claims.FirstOrDefault(claim => claim.Type == ClaimTypes.Email)?.Value;
             if (emailClaim == null)
@@ -88,23 +94,15 @@ namespace PetsProject.Server.AuthController
         }
 
         [HttpPost("logout")]
-        public async Task<ActionResult> Logout()
+        public async Task<ActionResult<ApiResponse<string?>>> Logout() 
         {
             var tokenId = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
-            if (tokenId == null)
+            if (string.IsNullOrEmpty(tokenId))
             {
-                return BadRequest("fail: token is empty");
+                return ResponseQuery<string?>(null, "Logout successful", "Token not found", "Invalid logout request");
             }
             var response = await _loginService.LogoutAsync(tokenId);
-            if (response == "successful")
-            {
-                return Ok();
-            }
-            else
-            {
-                return BadRequest(response);
-            }
-
+            return ResponseQuery(response.Data, response.Message, "Token not found", "Logout failed");
         }
 
     }

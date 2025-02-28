@@ -3,69 +3,54 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PetsProject.AbstractPersistence.Dtos;
 using PetsProject.Server.Commands.BookingCommands;
+using PetsProject.Server.Controllers;
+using PetsProject.Server.Dto;
 using PetsProject.Server.Query.BookingQuery;
 
 namespace PetsProject.Server.BookingController
 {
     [Route("api/booking")]
     [ApiController]
-    public class BookingController : ControllerBase
+    public class BookingController : BaseController
     {
-        private readonly IMediator _mediator;
-        public BookingController(IMediator mediator)
-        {
-            _mediator = mediator;
-        }
+        public BookingController(IMediator mediator) : base(mediator) { }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<BookingDto>>> GetAllBookings()
+        public async Task<ActionResult<ApiResponse<IEnumerable<BookingDto>?>>> GetAllBookings() 
         {
             var bookings = await _mediator.Send(new GetBookingsQuery());
-            return Ok(bookings);
+            return ResponseQuery(bookings);
         }
 
         [HttpGet("{id}")]
         [Authorize(Roles = "Manager,Admin")]
-        public async Task<ActionResult<BookingDto>> GetBookingById(long id)
+        public async Task<ActionResult<ApiResponse<BookingDto?>>> GetBookingById(long id) 
         {
             var booking = await _mediator.Send(new GetBookingByIdQuery(id));
-            if (booking == null)
-            {
-                return NotFound();
-            }
-
-            return Ok(booking);
+            return ResponseQuery(booking);
         }
 
         [HttpGet("animal/{id}")]
         [Authorize(Roles = "Manager,Admin")]
-        public async Task<ActionResult<IEnumerable<BookingDto>>> GetBookingByAnimalIdAsync(long id)
+        public async Task<ActionResult<ApiResponse<BookingDto?>>> GetBookingByAnimalIdAsync(long id) 
         {
             var booking = await _mediator.Send(new GetBookingByAnimalIdQuery(id));
-            if (booking == null)
-            {
-                return NotFound();
-            }
 
-            return Ok(booking);
+            return ResponseQuery(booking);
         }
 
         [HttpPost]
         [Authorize(Roles = "Manager,Admin")]
-        public async Task<IActionResult> PostBooking(AddBookingDto booking)
+        public async Task<ActionResult<ApiResponse<bool>>> PostBooking(AddBookingDto booking)
         {
             var result = await _mediator.Send(new AddBookingCommand(booking));
-            if (result)
-            {
-                return BadRequest("Failed: Booking exist");
-            }
 
-            return Ok();
+            return ResponseCommand(result);
         }
 
         [HttpPut("{id}")]
         [Authorize(Roles = "Manager,Admin")]
-        public async Task<IActionResult> PutBooking(long id, AddBookingDto booking)
+        public async Task<ActionResult<ApiResponse<bool>>> PutBooking(long id, AddBookingDto booking)
         {
             UpdateBookingDto updateBookingDto = new()
             {
@@ -78,25 +63,17 @@ namespace PetsProject.Server.BookingController
             };
 
             var result = await _mediator.Send(new UpdateBookingCommand(updateBookingDto));
-            if (!result)
-            {
-                return BadRequest("Failed: Booking does not exist");
-            }
 
-            return Ok();
+            return ResponseCommand(result);
         }
 
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteBooking(long id)
+        public async Task<ActionResult<ApiResponse<bool>>> DeleteBooking(long id)
         {
             var result = await _mediator.Send(new DeleteBookingCommand(id));
-            if (!result)
-            {
-                return NotFound();
-            }
 
-            return Ok();
+            return ResponseCommand(result);
         }
     }
 }

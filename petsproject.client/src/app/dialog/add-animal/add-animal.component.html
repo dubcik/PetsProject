@@ -12,7 +12,7 @@
     <mat-form-field appearance="fill">
         <mat-label>Animal Type</mat-label>
         <mat-select formControlName="animalTypeId">
-          <mat-option *ngFor="let type of animalTypes" [value]="type.animalTypeId">{{ type.description }}</mat-option>
+          <mat-option *ngFor="let type of animalTypes" [value]="type.id">{{ type.description }}</mat-option>
         </mat-select>
       </mat-form-field>
   </form>

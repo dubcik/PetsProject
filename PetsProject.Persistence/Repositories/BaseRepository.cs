@@ -3,6 +3,7 @@ using PetsProject.Persistence.Models;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using PetsProject.Persistence.Migrations;
 using Azure;
+using System.Data;
 
 namespace PetsProject.Persistence.Repositories
 {
@@ -104,7 +105,50 @@ namespace PetsProject.Persistence.Repositories
                 var existingEntity = await _dbContext.Set<T>().FindAsync(id);
                 if (existingEntity == null)
                 {
-                    return false;
+                    throw new Exception("Not found");
+                }
+                _dbContext.Set<T>().Remove(existingEntity);
+                await _dbContext.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                var errorMessage = $"An error occurred while deleting the entity: {ex.Message}";
+                Console.WriteLine(errorMessage);
+                throw new Exception(errorMessage, ex);//create new exception
+            }
+        }
+
+        /*
+        protected async Task<ApiResponce[]> DeleteListAsync(long[] ids)
+        {
+            var a = new List<ApiResponce>();
+            foreach (var id in ids)
+            {
+                try
+                {
+
+                    var existingEntity = await DeleteAsync(id);
+                    a.Add(new ApiResponce(id, existingEntity));
+                }
+                catch (Exception ex)
+                {
+                    var errorMessage = $"An error occurred while deleting the entity: {ex.Message}";
+                    Console.WriteLine(errorMessage);
+                    a.Add(new ApiResponce(id, errorMessage,false));
+                }
+            }
+            return a;
+        }*/
+        /*
+        protected async Task<bool> DeleteAsync(long id)
+        {
+            try
+            {
+                var existingEntity = await _dbContext.Set<T>().FindAsync(id);
+                if (existingEntity == null)
+                {
+                    throw Exception("Not found");
                 }
                 _dbContext.Set<T>().Remove(existingEntity);
                 await _dbContext.SaveChangesAsync();
@@ -116,6 +160,6 @@ namespace PetsProject.Persistence.Repositories
                 return false;
             }
         }
-
+        */
     }
 }

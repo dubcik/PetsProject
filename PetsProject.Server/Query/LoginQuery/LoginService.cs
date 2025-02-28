@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using PetsProject.Persistence.Migrations;
+using PetsProject.Server.Dto;
 using PetsProject.Server.Query.Token;
 using System.Data;
 using System.IdentityModel.Tokens.Jwt;
@@ -37,7 +38,7 @@ namespace PetsProject.Server.Query.LoginQuery
             var userLogin = user.Login;
             return GenerateToken(userId, userLogin, user.RoleId == 1 ? "Admin" : "Manager");           
         }
-        public async Task<string> OAuthLoginAsync(string email, IEnumerable<ClaimsGoogle> claimsGoogle = null)
+        public async Task<string> OAuthLoginAsync(string email, IEnumerable<ClaimsGoogle>? claimsGoogle = null)
         {
             /* var user = await _dbContext.Users
                  .Where(u => u.Email == email)
@@ -67,6 +68,7 @@ namespace PetsProject.Server.Query.LoginQuery
              }
 
              return GenerateToken(user, "Manager");*/
+            await Task.CompletedTask;
             return "true";
         }
 
@@ -92,17 +94,15 @@ namespace PetsProject.Server.Query.LoginQuery
             return tokenHandler.WriteToken(token);
         }
 
-        public async Task<string> LogoutAsync(string tokenId)
+        public async Task<ApiResponse<string>> LogoutAsync(string tokenId)
         {
-            if (!string.IsNullOrEmpty(tokenId))
+            if (string.IsNullOrEmpty(tokenId))
             {
-                TokenBlacklist.BlacklistToken(tokenId, DateTime.UtcNow.AddMinutes(30));
+                return new ApiResponse<string>(null, "Fail: token does not exist", false);
             }
-            else
-            {
-                return "fail: token does not exist";
-            }
-            return "successful";
+
+            await TokenBlacklist.BlacklistTokenAsync(tokenId, DateTime.UtcNow.AddMinutes(30));
+            return new ApiResponse<string>("successful", "Logout successful", true);
         }
 
         public byte[] GenerateSalt()
@@ -134,8 +134,8 @@ namespace PetsProject.Server.Query.LoginQuery
     }
     public class LoginModel
     {
-        public string Username { get; set; }
-        public string Password { get; set; }
+        public required string Username { get; set; }
+        public required string Password { get; set; }
     }
 
     public class ClaimsGoogle

@@ -15,10 +15,10 @@ import { MatPaginator } from '@angular/material/paginator';
   styleUrls: ['./animals.component.css']
 })
 export class AnimalsComponent implements OnInit, AfterViewInit {
-  
+
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  animals = new MatTableDataSource<AnimalDTOWithAnimalTypeName>(); 
+  animals = new MatTableDataSource<AnimalDTOWithAnimalTypeName>();
   isAdmin: boolean = false;
   displayedColumns: string[] = ['clientId', 'animalName', 'animalType', 'actions'];
   animalTypeNames: { [key: number]: string } = {};
@@ -27,8 +27,9 @@ export class AnimalsComponent implements OnInit, AfterViewInit {
     private http: HttpClient,
     private config: ConfigurationService,
     private dialog: MatDialog,
-    private authService: AuthService) { 
-      this.authService.currentUserValue.role === 'Admin' ? this.isAdmin = true : this.isAdmin = false;}
+    private authService: AuthService) {
+    this.authService.currentUserValue.role === 'Admin' ? this.isAdmin = true : this.isAdmin = false;
+  }
 
   async ngOnInit(): Promise<void> {
     this.animals.filterPredicate = (data: AnimalDTOWithAnimalTypeName, filter: string) => {
@@ -60,12 +61,12 @@ export class AnimalsComponent implements OnInit, AfterViewInit {
   async loadAnimalTypes() {
     await this.http.get<AnimalTypeDTO[]>(`${this.config.apiUrl}/api/animaltypes`).subscribe(data => {
       data.forEach(
-        type => this.animalTypeNames[type.animalTypeId] = type.description);
+        type => this.animalTypeNames[type.id] = type.description);
     }, error => {
       console.error('Could not load animal types:', error);
     });
   }
-  
+
 
   addAnimal() {
     const dialogRef = this.dialog.open(AddAnimalComponent, {
@@ -78,7 +79,7 @@ export class AnimalsComponent implements OnInit, AfterViewInit {
       });
   }
 
-  editAnimal(animalId: number)  {
+  editAnimal(animalId: number) {
     const dialogRef = this.dialog.open(AddAnimalComponent, {
       width: '300px',
       data: { animalId: animalId }
@@ -122,10 +123,10 @@ export class AnimalsComponent implements OnInit, AfterViewInit {
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.animals.filter = filterValue.trim().toLowerCase();
-  
+
     if (this.animals.paginator) {
       this.animals.paginator.firstPage();
     }
   }
-  
+
 }
