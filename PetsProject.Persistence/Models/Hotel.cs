@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace PetsProject.Persistence.Models
 {
+    [Display(Name = "Hotel")]
     public class Hotel : IEntity
     {
         [Key]

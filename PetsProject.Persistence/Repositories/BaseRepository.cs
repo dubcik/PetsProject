@@ -1,9 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PetsProject.Persistence.Models;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using PetsProject.Persistence.Migrations;
-using Azure;
 using System.Data;
+using PetsProject.Core.Exceptions;
+using PetsProject.Core.Helper;
 
 namespace PetsProject.Persistence.Repositories
 {
@@ -60,7 +60,7 @@ namespace PetsProject.Persistence.Repositories
         {
             if (entity == null)
             {
-                throw new ArgumentNullException(nameof(entity));
+                throw new ValidationException("Argument Null Exception");
             }
             try
             {
@@ -69,7 +69,8 @@ namespace PetsProject.Persistence.Repositories
             }
             catch (Exception ex)
             {
-                throw new Exception($"Can't create {typeof(T).ShortDisplayName()}", ex);
+                var displayName = DisplayNameHelper.GetDisplayName<T>();
+                throw new CannotCreateException(displayName, ex.ToString());
             }
 
             return true;
@@ -79,7 +80,7 @@ namespace PetsProject.Persistence.Repositories
         {
             if (entity == null)
             {
-                throw new ArgumentNullException(nameof(entity));
+                throw new ValidationException("Argument Null Exception");
             }
             try
             {
@@ -92,9 +93,11 @@ namespace PetsProject.Persistence.Repositories
                 await _dbContext.SaveChangesAsync();
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return false;
+                var errorMessage = $"An error occurred while updating the entity: {ex.Message}";
+                var displayName = DisplayNameHelper.GetDisplayName<T>();
+                throw new CannotUpdateException(displayName, errorMessage);
             }
         }
 
@@ -102,11 +105,7 @@ namespace PetsProject.Persistence.Repositories
         {
             try
             {
-                var existingEntity = await _dbContext.Set<T>().FindAsync(id);
-                if (existingEntity == null)
-                {
-                    throw new Exception("Not found");
-                }
+                var existingEntity = await _dbContext.Set<T>().FindAsync(id) ?? throw new NotFoundException(typeof(T).Name, id);
                 _dbContext.Set<T>().Remove(existingEntity);
                 await _dbContext.SaveChangesAsync();
                 return true;
@@ -114,8 +113,9 @@ namespace PetsProject.Persistence.Repositories
             catch (Exception ex)
             {
                 var errorMessage = $"An error occurred while deleting the entity: {ex.Message}";
-                Console.WriteLine(errorMessage);
-                throw new Exception(errorMessage, ex);//create new exception
+
+                var displayName = DisplayNameHelper.GetDisplayName<T>();
+                throw new CannotDeleteException(displayName, errorMessage);
             }
         }
 

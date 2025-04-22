@@ -1,6 +1,9 @@
 ﻿
+using System.ComponentModel.DataAnnotations;
+
 namespace PetsProject.Persistence.Models
 {
+    [Display(Name = "Booking")]
     public class Booking : IEntity
     {
         public long Id { get; set; }

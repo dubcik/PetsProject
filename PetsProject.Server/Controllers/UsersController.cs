@@ -65,6 +65,7 @@ namespace PetsProject.Server.UsersController
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<ApiResponse<bool>>> DeleteUser(int id)
+            // пересмотреть удаление юзера вместо полного удаления необходиом удалить лишь персональные данные!!!
         {
             var result = await _mediator.Send(new DeleteUserCommand(id));
 

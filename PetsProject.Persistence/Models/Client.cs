@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PetsProject.Persistence.Models
 {
+    [Display(Name = "Client")]
     public class Client : IEntity
     {
         [Key]

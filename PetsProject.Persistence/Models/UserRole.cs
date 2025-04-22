@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PetsProject.Persistence.Models
 {
+    [Display(Name = "User Role")]
     public class UserRole : IEntity
     {
         [Key]

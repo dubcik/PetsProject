@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PetsProject.AbstractPersistence\PetsProject.AbstractPersistence.csproj" />
+    <ProjectReference Include="..\PetsProject.Exceptions\PetsProject.Exceptions.csproj" />
   </ItemGroup>
 
 </Project>

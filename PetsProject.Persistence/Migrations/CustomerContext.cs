@@ -43,7 +43,13 @@ namespace PetsProject.Persistence.Migrations
             });
 
             modelBuilder.Entity<User>().Property(u => u.Salt).HasColumnName("Salt");
-
+            /*
+             * can be used for setting up relationships between tables
+            modelBuilder.Entity<Client>().HasMany(x => x.Animals).WithOne(x => x.Client)
+                .OnDelete(DeleteBehavior.);
+            modelBuilder.Entity<Animal>().HasMany(x => x.Animals).WithOne(x => x.Client) /// booking
+                .OnDelete(DeleteBehavior.SetNull);
+            */
             modelBuilder.Entity<AnimalType>().HasData(AnimalType.PredefinedTypes);
 
             modelBuilder.Entity<UserRole>().HasData(UserRole.PredefinedRoles);

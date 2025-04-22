@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PetsProject.Persistence.Models
 {
+    [Display(Name = "Animal")]
     public class Animal : IEntity
     {
         [Key]

@@ -1,4 +1,6 @@
 ﻿using Newtonsoft.Json;
+using PetsProject.Core.Exceptions;
+using PetsProject.Exceptions;
 using PetsProject.Server.Dto;
 using System.Net;
 
@@ -24,10 +26,19 @@ namespace PetsProject.Server.Middleware
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unhandled exception occurred.");
-                context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
                 context.Response.ContentType = "application/json";
+                int statusCode = 500;
+                string message = "Internal Server Error";
 
-                var response = new ApiResponse<string>(null, "Internal Server Error", false);
+                if (ex is AppException appEx)
+                {
+                    statusCode = appEx.StatusCode;
+                    message = appEx.Message;
+                }
+
+                context.Response.StatusCode = statusCode;
+                var response = new ApiResponse<string>(null, message, false);
+
                 await context.Response.WriteAsync(JsonConvert.SerializeObject(response));
             }
         }
