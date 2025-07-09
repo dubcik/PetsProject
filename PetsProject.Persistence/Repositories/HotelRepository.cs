@@ -7,7 +7,7 @@ using PetsProject.Persistence.Models;
 
 namespace PetsProject.Persistence.Repositories
 {
-    internal class HotelRepository : BaseRepository<Hotel>, IHotelRepository
+    internal class HotelRepository : Repository<Hotel>, IHotelRepository
     {
         public HotelRepository(CustomerContext dbContext) : base(dbContext)
         {

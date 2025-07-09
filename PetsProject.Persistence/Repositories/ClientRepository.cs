@@ -7,7 +7,7 @@ using PetsProject.Persistence.Models;
 
 namespace PetsProject.Persistence.Repositories
 {
-    internal class ClientRepository : BaseRepository<Client>, IClientRepository
+    internal class ClientRepository : Repository<Client>, IClientRepository
     {
         public ClientRepository(CustomerContext dbContext) : base(dbContext)
         {

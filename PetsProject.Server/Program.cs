@@ -21,8 +21,9 @@ builder.Services
 
 WebApplication app = builder.Build();
 app.UseDefaultFiles();
+// Exception Handling Middleware has less posibility to catch all exceptions as GlobalExceptionFilter 
+// app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseMiddleware<RequestTimingMiddleware>();
-app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseStaticFiles();
 
 // In Configure method, before UseAuthorization()
